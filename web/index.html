@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#123e36">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>KnotMemo · Contact book</title><link rel="icon" href="icon.svg"><link rel="stylesheet" href="style.css"><link rel="manifest" href="app.webmanifest"><script type="module" src="app.js"></script></head>
+<body><header><div class="bar"><div class="brand"><img src="icon.svg" width="40" height="40" alt="">KnotMemo<small class="alpha">Demo</small></div>
+<div class="actions"><button id="import" data-i="import">Import</button><button id="scan" data-i="scan">Scan card</button><button class="primary" id="add" data-i="plus">New contact</button></div></div></header>
+<main><aside><div class="heading"><h1>Contacts <small id="count"></small></h1><button id="sort" aria-label="Sort descending" title="Reverse name order" data-i="sort"></button></div>
+<label class="search" data-i="search"><input type="search" placeholder="Search people or companies" aria-label="Search contacts" id="query" autocomplete="off"></label>
+<div id="list"></div></aside>
+<article id="profile"></article></main>
+<footer><span data-i="lock">Private preview · Fictional data only</span><span>Changes reset on reload. Export to keep a copy.</span></footer>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="heading"><h2 id="modalTitle"></h2><button aria-label="Close" id="close" data-i="close"></button></div><div id="content"></div><p role="alert" id="error"></p></dialog><div role="status" id="toast"></div>
+</body></html>

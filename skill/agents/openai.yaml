@@ -1,0 +1,14 @@
+interface:
+  display_name: KnotMemo
+  short_description: Test fictional cards and synthetic VCF or Google CSV
+  default_prompt: Use $knotmemo to export fictional demo contacts to VCF and Google
+    CSV.
+  icon_small: assets/icon.svg
+  icon_large: assets/icon.svg
+policy:
+  products:
+  - chatgpt
+  - codex
+  - api
+  - atlas
+  allow_implicit_invocation: true

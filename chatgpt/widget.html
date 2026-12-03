@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KnotMemo | Review sample</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#193c35;font:15px/1.45 system-ui,sans-serif}
+main{max-width:580px;margin:auto;padding:20px}header,.row,footer,.id{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;flex-wrap:wrap}header{font-size:13px}header b{font-size:18px;letter-spacing:-.7px}
+header span{font-size:11px;border:1px solid #a3b8af;padding:4px 8px;border-radius:16px}
+.id{margin:22px 0 16px}.initials{font:26px Georgia,serif;background:#d9e8cb;padding:12px;border-radius:50%}
+h1{font:normal 29px/1.1 Georgia,serif;margin:0 0 3px}p{margin:0}small,#status{font-size:13px;color:#485c55}
+fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:650;padding:0 0 7px}
+.row{border-top:1px solid #ccd7ce;padding:10px 0;min-height:48px;cursor:pointer;overflow-wrap:anywhere}
+.row span{min-width:0}.row small{display:block}input{width:20px;height:20px;accent-color:#155344;flex-shrink:0}
+del{color:#774623}details{padding:14px 0}summary{cursor:pointer;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:white;padding:12px}
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid #155344;color:#155344;border-radius:9px;background:none;min-height:44px;padding:8px 14px}
+#download{background:#155344;color:white}#status{margin-top:12px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a3510e;outline-offset:3px}
+</style>
+<main>
+<header><b>KnotMemo</b><span>Fictional sample</span></header>
+<div class="id"><div class="initials" aria-hidden="true">MS</div><div><h1 id="name"></h1><p id="subtitle"></p></div></div>
+<fieldset><legend>Choose what to share</legend>
+<label class="row"><input type="checkbox" id="job"><span>Title and organisation<small id="work"></small></span></label>
+<label class="row"><input type="checkbox" id="mail"><span>Work email<small id="email"></small></span></label>
+<label class="row"><input type="checkbox" id="web"><span>Portfolio<small id="site"></small></span></label>
+<label class="row"><input type="checkbox" id="tel"><span>Confirm replacement number <b id="phone"></b><small>Crossed out on sample card <del id="previous"></del></small></span></label>
+</fieldset>
+<small>Name always included. Private notes and crossed-out numbers stay excluded.</small>
+<details><summary>Review vCard text</summary><pre id="vcf" tabindex="0"></pre></details>
+<footer><button id="minimal">Name only</button><button id="download">Download .vcf</button></footer>
+<p id="status" role="status"></p>
+</main>
+<script>
+"use strict";
+const contact=__KM_EXAMPLE__;
+const el=id=>document.getElementById(id);
+for (const id of ["name","email","site","phone","previous"]) el(id).textContent=contact[id];
+el("subtitle").textContent=el("work").textContent=contact.title+" · "+contact.company;
+let dirty=false;
+function render(){
+ const c=contact, lines=["BEGIN:VCARD","VERSION:3.0","N:"+c.family+";"+c.given+";;;","FN:"+c.name];
+ if(el("job").checked)lines.push("ORG:"+c.company,"TITLE:"+c.title);
+ if(el("mail").checked)lines.push("EMAIL;TYPE=INTERNET,WORK:"+c.email);
+ if(el("web").checked)lines.push("URL:"+c.site);
+ if(el("tel").checked)lines.push("TEL;TYPE=CELL:"+c.phone);
+ el("vcf").textContent=lines.concat("END:VCARD","").join("\r\n");
+ el("status").textContent=el("tel").checked?"Replacement included. Check each digit before downloading.":"No phone number included.";
+}
+function preset(mode){
+ for (const id of ["job","mail","web"])el(id).checked=mode==="work";
+ el("tel").checked=false;render();
+}
+preset("work");
+document.querySelector("fieldset").addEventListener("change",()=>{dirty=true;render()});
+el("minimal").onclick=()=>{dirty=true;preset("minimal")};
+el("download").onclick=()=>{
+ const link=document.createElement("a");
+ const url=URL.createObjectURL(new Blob([el("vcf").textContent],{type:"text/vcard;charset=utf-8"}));
+ link.href=url;link.download="knotmemo-sample.vcf";document.body.append(link);link.click();link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+ el("status").textContent="Download requested. If blocked, copy the vCard text above.";
+};
+if(parent!==window){
+ const send=message=>parent.postMessage({jsonrpc:"2.0",...message},"*");
+ let ready=false;
+ addEventListener("message",event=>{
+   if(event.source!==parent||event.data?.jsonrpc!=="2.0")return;
+   const msg=event.data;
+   if(!ready&&msg.id===1&&msg.result){
+     ready=true;send({method:"ui/notifications/initialized",params:{}});
+     new ResizeObserver(()=>send({method:"ui/notifications/size-changed",params:{height:Math.ceil(document.querySelector("main").getBoundingClientRect().height)}})).observe(document.querySelector("main"));
+   }
+   const payload=msg.params?.structuredContent;
+   if(ready&&!dirty&&msg.method==="ui/notifications/tool-result"&&payload?.demo==="knotmemo-v1"&&["minimal","work"].includes(payload.preset))preset(payload.preset);
+ });
+ send({id:1,method:"ui/initialize",params:{appInfo:{name:"knotmemo",version:"0.1.0"},appCapabilities:{},protocolVersion:"2026-01-26"}});
+}
+</script>
+</html>
