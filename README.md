@@ -50,3 +50,11 @@ The JavaScript, Python and Dart clients do not yet invoke the Rust library. Main
 This snapshot contains no deployment credentials. Keep demo releases private. See docs/release.md before considering any distribution.
 
 Original project code uses the MIT license. Bundled assets retain their upstream notices.
+
+## Try KnotMemo
+
+- [Public demo](https://knotmemo-demo.arbx.chatgpt.site) uses preset fictional text. It accepts no uploads.
+- [Download the skill ZIP](https://github.com/arbx10/knotmemo/raw/refs/heads/main/downloads/KnotMemo-skill.zip) or [inspect its source](skill/).
+- [Android test wrapper](android-preview/) bundles the web preview for offline use. The Flutter project remains separate.
+
+Use fictional examples only. The public walkthrough simulates the handwritten correction.

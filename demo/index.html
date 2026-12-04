@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#00699c">
+<meta name="description" content="Review a fictional business card, confirm a handwritten correction and download a contact file.">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>KnotMemo · Try a sample card</title>
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="style.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<header><nav aria-label="Project">
+<div class="brand"><img src="icon.svg" alt="" width="35" height="35">KnotMemo</div>
+<div class="links"><a href="https://github.com/arbx10/knotmemo/tree/main/skill">Get the skill</a><a href="https://github.com/arbx10/knotmemo">GitHub <span aria-hidden="true">↗</span></a></div>
+</nav></header>
+<main>
+<div class="intro"><h1>From business card to contact</h1><p>Catch a handwritten change and choose which details to keep.</p></div>
+<div class="workspace">
+<section class="sample" aria-labelledby="sample-title">
+<div class="caption"><h2 id="sample-title">Fictional sample</h2><button id="reset" type="button">Start over</button></div>
+<div class="desk">
+<article class="card" aria-label="Mira Sample’s business card">
+<div class="printlogo"><span aria-hidden="true"></span>Example Studio</div>
+<h3>Mira Sample</h3><p>Design lead</p>
+<div class="numbers"><del aria-label="Crossed out phone number">+1 202 555 0111</del><ins aria-label="Handwritten replacement">+1 202 555 0142</ins></div>
+<div class="printcontact">mira@example.com<br>example.com/mira</div>
+</article>
+</div>
+<p class="note">This walkthrough uses preset text. No camera, uploads or live OCR.</p>
+</section>
+<section class="panel" aria-label="Contact walkthrough">
+<ol aria-label="Progress"><li aria-current="step">Review</li><li>Choose</li><li>Download</li></ol>
+<noscript>Enable JavaScript to try this local demo.</noscript>
+<div id="review" class="page">
+<h2 tabindex="-1">Which number should stay?</h2>
+<p>The printed number was crossed out. Check the handwritten replacement.</p>
+<fieldset><legend class="sr">Phone number decision</legend>
+<label><input type="radio" name="number" value="new"><span>Use the handwritten number<small>+1 202 555 0142</small></span></label>
+<label><input type="radio" name="number" value="skip"><span>Leave the phone number out<small>Choose this if the handwriting looks unclear.</small></span></label>
+</fieldset>
+<div class="actions"><button id="next" class="primary" disabled>Choose details <span aria-hidden="true">→</span></button></div>
+</div>
+<div id="choose" class="page" hidden>
+<h2 tabindex="-1">Choose what to share</h2>
+<p>Mira Sample’s name stays on the card. Everything else is optional.</p>
+<fieldset><legend class="sr">Include in the contact file</legend>
+<label id="phone-row"><input type="checkbox" id="phone"><span>Phone<small>+1 202 555 0142</small></span></label>
+<label><input type="checkbox" id="email" checked><span>Work email<small>mira@example.com</small></span></label>
+<label><input type="checkbox" id="job" checked><span>Role and company<small>Design lead · Example Studio</small></span></label>
+<label><input type="checkbox" id="site"><span>Portfolio<small>example.com/mira</small></span></label>
+</fieldset>
+<div class="actions"><button id="previous">Back</button><button id="preview" class="primary">Preview file <span aria-hidden="true">→</span></button></div>
+</div>
+<div id="download" class="page" hidden>
+<h2 tabindex="-1">Your contact file</h2><p>Check the details before downloading Mira’s sample vCard.</p>
+<dl id="fields"></dl>
+<details><summary>View vCard text</summary><pre id="raw" tabindex="0"></pre></details>
+<div class="actions"><button id="edit">Back</button><button id="save" class="primary">Download .vcf</button></div>
+<p id="status" role="status"></p>
+</div>
+</section>
+</div>
+<footer><span>Private notes and crossed-out numbers stay out of exports.</span><span>No analytics. Choices reset on reload.</span></footer>
+</main>
+</body>
+</html>

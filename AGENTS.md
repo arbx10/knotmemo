@@ -3,7 +3,7 @@
 - Prefer the smallest change that passes meaningful tests. Reuse existing components.
 - Keep exports consistent across clients. Test exclusions before adding shared fields.
 - Use fictional records only. Never commit real contact details, images or credentials.
-- Keep hosted previews private. Public source is authorised for the fictional preview. No telemetry, server-side contact processing or model training.
+- Keep personal previews private. Only the fixed fictional walkthrough is public. Public source is authorised for the fictional preview. No telemetry, server-side contact processing or model training.
 - Record uncertain proposals in docs/release.md. Leave them out of deployed code.
 - Before distribution, document applicable duties across India, Japan and the United States.
 - Include regulatory, fiduciary, privacy, accessibility, security and local requirements.
