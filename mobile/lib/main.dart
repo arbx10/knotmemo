@@ -7,14 +7,20 @@ import 'package:share_plus/share_plus.dart';
 
 import 'contact.dart';
 
-const ink = Color(0xff1c332f);
-const teal = Color(0xff006e60);
-const paper = Color(0xfffffcf2);
-const cream = Color(0xfff3efe2);
-const mint = Color(0xffc2e4d9);
-const coral = Color(0xfff6ba96);
+const ink = Color(0xff333333);
+const caption = Color(0xff666666);
+const primary = Color(0xff00699c);
+const accent = Color(0xff0097df);
+const paper = Colors.white;
+const canvas = Color(0xffdce2e6);
+const rule = Color(0xffbdc8cf);
+const fallbackFonts = ['Roboto', 'Arial', 'sans-serif'];
+const buttonShape = RoundedRectangleBorder(
+  borderRadius: BorderRadius.all(Radius.circular(5)),
+);
 const title = TextStyle(
-  fontFamily: 'serif',
+  fontFamily: 'Ubuntu',
+  fontFamilyFallback: fallbackFonts,
   fontSize: 31,
   color: ink,
   fontWeight: FontWeight.bold,
@@ -30,20 +36,32 @@ class KnotMemo extends StatelessWidget {
     title: 'KnotMemo',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      colorScheme: ColorScheme.fromSeed(seedColor: teal).copyWith(
-        primary: teal,
+      fontFamily: 'Ubuntu',
+      fontFamilyFallback: fallbackFonts,
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(shape: buttonShape),
+      ),
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(shape: buttonShape),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(shape: buttonShape),
+      ),
+      colorScheme: ColorScheme.fromSeed(seedColor: primary).copyWith(
+        primary: primary,
         onPrimary: Colors.white,
         surface: paper,
         onSurface: ink,
       ),
-      scaffoldBackgroundColor: cream,
+      scaffoldBackgroundColor: canvas,
       appBarTheme: const AppBarTheme(
-        backgroundColor: cream,
+        backgroundColor: canvas,
         foregroundColor: ink,
       ),
       inputDecorationTheme: const InputDecorationTheme(
         filled: true,
         fillColor: paper,
+        hintStyle: TextStyle(color: caption),
         border: OutlineInputBorder(),
       ),
     ),
@@ -54,8 +72,8 @@ class KnotMemo extends StatelessWidget {
 Widget sheet({required Widget child, Color color = paper}) => DecoratedBox(
   decoration: BoxDecoration(
     color: color,
-    borderRadius: BorderRadius.circular(18),
-    border: Border.all(color: ink, width: 1.3),
+    borderRadius: BorderRadius.circular(6),
+    border: Border.all(color: color == paper ? rule : color),
   ),
   child: child,
 );
@@ -122,7 +140,7 @@ class _BookState extends State<Book> {
             const Text(
               'FICTIONAL CARDS ONLY    /    SESSION DEMO',
               style: TextStyle(
-                color: teal,
+                color: primary,
                 fontWeight: FontWeight.w800,
                 letterSpacing: 1.1,
                 fontSize: 11,
@@ -171,7 +189,7 @@ class _BookState extends State<Book> {
                       top: 0,
                       bottom: 10,
                       child: sheet(
-                        color: i.isEven ? mint : coral,
+                        color: i.isEven ? accent : primary,
                         child: const SizedBox(),
                       ),
                     ),
@@ -187,7 +205,11 @@ class _BookState extends State<Book> {
                                 card.name,
                                 style: title.copyWith(fontSize: 26),
                               ),
-                              if (card.roles.isNotEmpty) Text(card.roles.first),
+                              if (card.roles.isNotEmpty)
+                                Text(
+                                  card.roles.first,
+                                  style: const TextStyle(color: caption),
+                                ),
                               const SizedBox(height: 14),
                               const Divider(height: 1),
                               const SizedBox(height: 8),

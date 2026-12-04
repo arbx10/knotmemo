@@ -4,19 +4,36 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KnotMemo | Review sample</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#193c35;font:15px/1.45 system-ui,sans-serif}
-main{max-width:580px;margin:auto;padding:20px}header,.row,footer,.id{display:flex;align-items:center;gap:12px}
-header,footer{justify-content:space-between;flex-wrap:wrap}header{font-size:13px}header b{font-size:18px;letter-spacing:-.7px}
-header span{font-size:11px;border:1px solid #a3b8af;padding:4px 8px;border-radius:16px}
-.id{margin:22px 0 16px}.initials{font:26px Georgia,serif;background:#d9e8cb;padding:12px;border-radius:50%}
-h1{font:normal 29px/1.1 Georgia,serif;margin:0 0 3px}p{margin:0}small,#status{font-size:13px;color:#485c55}
-fieldset{border:0;margin:0;padding:0;min-width:0}legend{font-weight:650;padding:0 0 7px}
-.row{border-top:1px solid #ccd7ce;padding:10px 0;min-height:48px;cursor:pointer;overflow-wrap:anywhere}
-.row span{min-width:0}.row small{display:block}input{width:20px;height:20px;accent-color:#155344;flex-shrink:0}
-del{color:#774623}details{padding:14px 0}summary{cursor:pointer;font-weight:600}
-pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:white;padding:12px}
-button{font:inherit;font-weight:600;cursor:pointer;border:1px solid #155344;color:#155344;border-radius:9px;background:none;min-height:44px;padding:8px 14px}
-#download{background:#155344;color:white}#status{margin-top:12px}button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #a3510e;outline-offset:3px}
+*{box-sizing:border-box}
+body{margin:0;background:#dce2e6;color:#333;font:15px/1.45 Ubuntu,system-ui,sans-serif}
+main{max-width:580px;margin:auto;padding:16px 18px;background:#fff;border:6px solid #dce2e6;border-radius:6px;overflow-wrap:anywhere}
+header,.row,footer,.id{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:3px solid #0097df;padding-bottom:10px}
+header b{font-size:20px;letter-spacing:-.7px}
+header span{font-size:12px;color:#666;border:1px solid #ccd4d9;background:#f8f9fa;padding:3px 7px;border-radius:4px}
+.id{margin:18px 0}
+.initials{font-size:22px;font-weight:700;background:#eaf6fc;color:#00699c;border-left:4px solid #0097df;padding:10px;border-radius:5px}
+h1{font-size:26px;font-weight:500;line-height:1.15;margin:0 0 3px}
+p{margin:0}
+small,#status,#subtitle{font-size:13px;color:#666}
+fieldset{border:0;margin:0;padding:0;min-width:0}
+legend{font-weight:600;padding:0 0 7px}
+.row{border-top:1px solid #dce2e6;padding:10px 0;min-height:48px;cursor:pointer}
+.row span{min-width:0}
+.row small{display:block}
+input{width:20px;height:20px;accent-color:#00699c;flex-shrink:0}
+del{color:#666;text-decoration-thickness:2px}
+details{padding:14px 0}
+summary{cursor:pointer;color:#00699c;font-weight:600}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;background:#f6f8f9;border:1px solid #dce2e6;border-radius:4px;padding:12px}
+button{font:inherit;font-weight:600;cursor:pointer;border:1px solid #9ba8b0;color:#333;border-radius:5px;background:linear-gradient(#fafafa,#e1e5e8);min-height:44px;padding:8px 14px}
+button:hover{border-color:#00699c}
+#download{background:#00699c;border-color:#00699c;color:white}
+#download:hover{background:#005682}
+#status{margin-top:12px}
+:focus-visible{outline:3px solid #00699c;outline-offset:3px}
+@media(max-width:360px){main{padding:14px 12px}footer{gap:8px}button{padding-inline:10px}}
 </style>
 <main>
 <header><b>KnotMemo</b><span>Fictional sample</span></header>

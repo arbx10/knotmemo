@@ -18,7 +18,6 @@ const paths={
 const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[k]+'"/></svg>'
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.i)))
 const esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
-const colors=['#cbe9dc','#f8d4b0','#d7d6f8','#f5d2d6','#d8e6fa','#e4edb9','#eedccc']
 let contacts=[
  ['Aiko Mori','Art Director','Fieldwork Studio','Tokyo design meetup. Ask about her next print exhibition.'],
  ['Dev Kapoor','Engineer','Copper Labs','Met at an open-source workshop.'],
@@ -27,7 +26,7 @@ let contacts=[
  ['Noah Ellis','Photographer','Still Light','Send the exhibition list.'],
  ['Priya Rao','Editor','Common Press','Met at the book fair.'],
  ['Sam Rivera','Illustrator','Offset Studio','Ask about the new portfolio.']
-].map(([name,title,company,notes],i)=>({name,title,company,notes,phones:['+1 202 555 010'+i],emails:[name.split(' ')[0].toLowerCase()+'@example.com'],urls:['https://'+company.replaceAll(' ','').toLowerCase()+'.example.org'],color:colors[i]}))
+].map(([name,title,company,notes],i)=>({name,title,company,notes,phones:['+1 202 555 010'+i],emails:[name.split(' ')[0].toLowerCase()+'@example.com'],urls:['https://'+company.replaceAll(' ','').toLowerCase()+'.example.org']}))
 let selected=contacts[0],direction=1,timer
 const fields={phones:['phone','Phone'],emails:['mail','Email'],urls:['globe','Website']}
 function toast(s){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3200)}
@@ -43,7 +42,7 @@ function list(){
  const q=$('query').value.toLowerCase().trim()
  const visible=contacts.filter(c=>[c.name,c.company,c.title,c.notes,...c.emails,...c.phones,...c.urls].join(' ').toLowerCase().includes(q)).sort((a,b)=>direction*a.name.localeCompare(b.name))
  $('count').textContent=visible.length
- $('list').innerHTML=visible.map(c=>`<button class="row ${selected===c?'active':''}" aria-pressed="${selected===c}"><span class="avatar" style="background:${c.color}">${esc(c.name.split(/\s+/).slice(0,2).map(v=>Array.from(v)[0]).join('').toUpperCase())}</span><span class="who"><b>${esc(c.name)}</b><small>${esc(c.company||c.title||c.emails[0])}</small></span>${selected===c?icon('next'):''}</button>`).join('')||'<p class="empty">No contacts found.</p>'
+ $('list').innerHTML=visible.map(c=>`<button class="row ${selected===c?'active':''}" aria-pressed="${selected===c}"><span class="avatar">${esc(c.name.split(/\s+/).slice(0,2).map(v=>Array.from(v)[0]).join('').toUpperCase())}</span><span class="who"><b>${esc(c.name)}</b><small>${esc(c.company||c.title||c.emails[0])}</small></span>${selected===c?icon('next'):''}</button>`).join('')||'<p class="empty">No contacts found.</p>'
  Array.from($('list').querySelectorAll('button')).forEach((b,i)=>b.onclick=()=>choose(visible[i]))
 }
 $('query').oninput=list
@@ -54,7 +53,7 @@ function render(){
  const art=Array.from({length:32},(_,i)=>`<ellipse cx="170" cy="170" rx="137" ry="64" transform="rotate(${i*5.625} 170 170)"/>`).join('')
  const vals=Object.keys(fields).flatMap(k=>c[k].map(value=>[...fields[k],value]))
  $('profile').innerHTML=`<button class="back ghost" id="back">${icon('back')}All contacts</button>
- <div class="card" style="background:${c.color}"><svg class="art" aria-hidden="true" viewBox="0 0 340 340" fill="none" stroke="#1a5249" stroke-width="1.3" opacity=".8">${art}</svg>
+ <div class="card"><svg class="art" aria-hidden="true" viewBox="0 0 340 340" fill="none" stroke="#1a70ca" stroke-width="1.3" opacity=".8">${art}</svg>
  <div class="eyebrow">Contact card</div><div><h2>${esc(c.name)}</h2><p>${esc(c.title)}</p><p>${esc(c.company)}</p></div></div>
  <div class="toolbar"><button id="share" class="primary">${icon('qr')}Share card</button><button id="export">${icon('download')}Export</button><button id="edit">${icon('edit')}Edit</button><button class="ghost" id="remove" aria-label="Delete contact">${icon('trash')}</button></div>
  ${vals.map(([k,label,val])=>`<div class="field"><div class="cell"><span>${icon(k)}</span><div><small>${label}</small>${esc(val)}</div></div><button class="ghost copy" aria-label="Copy ${label.toLowerCase()}">${icon('copy')}</button></div>`).join('')}
@@ -80,7 +79,7 @@ function edit(c={},scan=false){
  if(!values.name)throw Error('Enter a name.')
  for(const k in fields)values[k]=values[k].split('\n').map(s=>s.trim()).filter(Boolean)
  makeVCard(values);Object.assign(c,values);delete c.warnings
- if(!existing){c.color=colors[contacts.length%colors.length];contacts.push(c)}
+ if(!existing)contacts.push(c)
  close();choose(c);toast('Saved for this session')
  }catch(err){$('error').textContent=err.message}}
 }
@@ -105,7 +104,7 @@ $('import').onclick=()=>{
  try{if(f.size>5e6)throw Error('File too large.');const s=await f.text();const items=/\.csv$/i.test(f.name)?readCSV(s):readVCards(s)
  if(!items.length)throw Error('No valid contacts.')
  review.innerHTML=`<p>${items.slice(0,5).map(x=>esc(x.name)).join(', ')}${items.length>5?'…':''}</p><button id="accept">Add ${items.length} as new contacts</button>`
- review.querySelector('button').onclick=()=>{items.forEach(v=>{v.color=colors[contacts.length%colors.length];contacts.push(v)});close();choose(items[0])}
+ review.querySelector('button').onclick=()=>{for(const item of items)contacts.push(item);close();choose(items[0])}
  }catch(err){if($('review')===review)$('error').textContent=err.message}}
 }
 $('scan').onclick=()=>{
