@@ -28,7 +28,8 @@ The web preview keeps edits in memory. Reloading clears them. No contact databas
 - core/ is a standalone Rust converter. See core/README.md.
 - mobile/ contains Flutter source, bootstrap and tests. See mobile/README.md.
 - chatgpt/ contains an MCP widget and a private hosted adapter.
-- skill/ contains the KnotMemo skill and local Python converter.
+- skill/ contains the current fictional-only Rust skill. Legacy Python fixtures remain for compatibility.
+- [All skills and reproducible downloads](https://github.com/arbx10/openai) include the same Rust skill.
 - docs/ contains OCR limitations, notices and release gates.
 
 ## Verification
@@ -38,6 +39,7 @@ Use Node 22+, Python 3.12 and a current Rust toolchain. Flutter needs its own SD
 ```sh
 node --test tests/*.test.mjs
 (cd skill/scripts && python3 -B test_contacts.py)
+(cd skill && rustc --edition=2021 --test scripts/contacts.rs -o tests-rust && ./tests-rust)
 (cd core && cargo test --offline --locked && cargo build --release --offline --locked && node tests/web-parity.mjs)
 (cd chatgpt && python3 -m pip install -r requirements.txt && python3 -B test_demo.py && node test_widget.mjs && node test_worker.mjs)
 ```
