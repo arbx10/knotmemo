@@ -4,7 +4,7 @@ const uri='ui://knotmemo/review-v1.html', mimeType='text/html;profile=mcp-app'
 const tool={name:'review_sample',title:'Review a KnotMemo sample',description:'Show a fictional visiting card. Review a corrected phone number before exporting a vCard. Never supply personal information.',inputSchema:{type:'object',properties:{preset:{type:'string',enum:['work','minimal']}},additionalProperties:false},annotations:{readOnlyHint:true,destructiveHint:false,openWorldHint:false,idempotentHint:true},_meta:{ui:{resourceUri:uri},'openai/outputTemplate':uri}}
 export default {async fetch(request){
  const path=new URL(request.url).pathname
- if(path==='/' && request.method==='GET')return new Response(html,{headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"}})
+ if(path==='/' && request.method==='GET')return new Response(html,{headers:{'Content-Type':'text/html;charset=UTF-8','Cache-Control':'no-store','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'none'; style-src 'unsafe-inline'; font-src data:; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"}})
  if(path!=='/mcp'||request.method!=='POST')return new Response(null,{status:404})
  const msg=await request.json().catch(()=>null)
  const respond=x=>Response.json({jsonrpc:'2.0',id:msg?.id??null,...x},{headers:{'Cache-Control':'no-store'}})

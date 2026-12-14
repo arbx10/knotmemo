@@ -9,22 +9,22 @@ import 'contact.dart';
 
 const ink = Color(0xff333333);
 const caption = Color(0xff666666);
-const primary = Color(0xff00699c);
+const primary = Color(0xff1a70ca);
 const accent = Color(0xff0097df);
 const paper = Colors.white;
 const canvas = Color(0xffdce2e6);
-const rule = Color(0xffbdc8cf);
-const fallbackFonts = ['Roboto', 'Arial', 'sans-serif'];
+const rule = Color(0x26000000);
+const fallbackFonts = ['Ubuntu', 'Helvetica Neue', 'Roboto', 'Arial', 'sans-serif'];
 const buttonShape = RoundedRectangleBorder(
-  borderRadius: BorderRadius.all(Radius.circular(5)),
+  borderRadius: BorderRadius.all(Radius.circular(4)),
 );
 const title = TextStyle(
-  fontFamily: 'Ubuntu',
+  fontFamily: 'Ubuntu derivative KnotMemo',
   fontFamilyFallback: fallbackFonts,
-  fontSize: 31,
+  fontSize: 28,
   color: ink,
   fontWeight: FontWeight.bold,
-  letterSpacing: -0.8,
+  letterSpacing: 0,
 );
 
 void main() => runApp(const KnotMemo());
@@ -36,16 +36,40 @@ class KnotMemo extends StatelessWidget {
     title: 'KnotMemo',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      fontFamily: 'Ubuntu',
+      fontFamily: 'Ubuntu derivative KnotMemo',
       fontFamilyFallback: fallbackFonts,
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(shape: buttonShape),
+        style: FilledButton.styleFrom(
+          shape: buttonShape,
+          minimumSize: const Size(44, 44),
+          textStyle: const TextStyle(
+            fontFamily: 'Helvetica Neue',
+            fontFamilyFallback: ['Helvetica', 'Arial', 'Roboto', 'sans-serif'],
+            fontSize: 16,
+          ),
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
-        style: OutlinedButton.styleFrom(shape: buttonShape),
+        style: OutlinedButton.styleFrom(
+          shape: buttonShape,
+          minimumSize: const Size(44, 44),
+          textStyle: const TextStyle(
+            fontFamily: 'Helvetica Neue',
+            fontFamilyFallback: ['Helvetica', 'Arial', 'Roboto', 'sans-serif'],
+            fontSize: 16,
+          ),
+        ),
       ),
       textButtonTheme: TextButtonThemeData(
-        style: TextButton.styleFrom(shape: buttonShape),
+        style: TextButton.styleFrom(
+          shape: buttonShape,
+          minimumSize: const Size(44, 44),
+          textStyle: const TextStyle(
+            fontFamily: 'Helvetica Neue',
+            fontFamilyFallback: ['Helvetica', 'Arial', 'Roboto', 'sans-serif'],
+            fontSize: 16,
+          ),
+        ),
       ),
       colorScheme: ColorScheme.fromSeed(seedColor: primary).copyWith(
         primary: primary,
@@ -55,7 +79,7 @@ class KnotMemo extends StatelessWidget {
       ),
       scaffoldBackgroundColor: canvas,
       appBarTheme: const AppBarTheme(
-        backgroundColor: canvas,
+        backgroundColor: paper,
         foregroundColor: ink,
       ),
       inputDecorationTheme: const InputDecorationTheme(
@@ -135,15 +159,15 @@ class _BookState extends State<Book> {
       ),
       body: SafeArea(
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 8, 20, 80),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 80),
           children: [
             const Text(
-              'FICTIONAL CARDS ONLY    /    SESSION DEMO',
+              'FICTIONAL CARDS ONLY',
               style: TextStyle(
                 color: primary,
                 fontWeight: FontWeight.w800,
-                letterSpacing: 1.1,
-                fontSize: 11,
+                letterSpacing: 1.96,
+                fontSize: 14,
               ),
             ),
             const SizedBox(height: 8),
@@ -165,7 +189,7 @@ class _BookState extends State<Book> {
                     'Cards  /  ${found.length}',
                     style: const TextStyle(
                       fontWeight: FontWeight.w700,
-                      fontSize: 17,
+                      fontSize: 18,
                     ),
                   ),
                 ),
@@ -203,7 +227,7 @@ class _BookState extends State<Book> {
                             children: [
                               Text(
                                 card.name,
-                                style: title.copyWith(fontSize: 26),
+                                style: title.copyWith(fontSize: 24),
                               ),
                               if (card.roles.isNotEmpty)
                                 Text(

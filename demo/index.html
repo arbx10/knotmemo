@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#00699c">
+<meta name="theme-color" content="#1A70CA">
 <meta name="description" content="Review a fictional business card, confirm a handwritten correction and download a contact file.">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>KnotMemo · Try a sample card</title>
 <link rel="icon" href="icon.svg">
 <link rel="stylesheet" href="style.css">
@@ -15,10 +15,10 @@
 <body>
 <header><nav aria-label="Project">
 <div class="brand"><img src="icon.svg" alt="" width="35" height="35">KnotMemo</div>
-<div class="links"><a href="https://github.com/arbx10/knotmemo/tree/main/skill">Get the skill</a><a href="https://github.com/arbx10/knotmemo">GitHub <span aria-hidden="true">↗</span></a></div>
+<div class="links"><a href="https://github.com/arbx10/knotmemo/raw/refs/heads/main/downloads/KnotMemo-skill.zip">Skill ZIP</a><a href="https://github.com/arbx10/knotmemo">GitHub</a></div>
 </nav></header>
 <main>
-<div class="intro"><h1>From business card to contact</h1><p>Catch a handwritten change and choose which details to keep.</p></div>
+<div class="intro"><h1>Review a business card</h1><p>Check the correction, then choose which details to save.</p></div>
 <div class="workspace">
 <section class="sample" aria-labelledby="sample-title">
 <div class="caption"><h2 id="sample-title">Fictional sample</h2><button id="reset" type="button">Start over</button></div>
@@ -42,7 +42,7 @@
 <label><input type="radio" name="number" value="new"><span>Use the handwritten number<small>+1 202 555 0142</small></span></label>
 <label><input type="radio" name="number" value="skip"><span>Leave the phone number out<small>Choose this if the handwriting looks unclear.</small></span></label>
 </fieldset>
-<div class="actions"><button id="next" class="primary" disabled>Choose details <span aria-hidden="true">→</span></button></div>
+<div class="actions"><button id="next" class="primary" disabled>Choose details</button></div>
 </div>
 <div id="choose" class="page" hidden>
 <h2 tabindex="-1">Choose what to share</h2>
@@ -53,7 +53,7 @@
 <label><input type="checkbox" id="job" checked><span>Role and company<small>Design lead · Example Studio</small></span></label>
 <label><input type="checkbox" id="site"><span>Portfolio<small>example.com/mira</small></span></label>
 </fieldset>
-<div class="actions"><button id="previous">Back</button><button id="preview" class="primary">Preview file <span aria-hidden="true">→</span></button></div>
+<div class="actions"><button id="previous">Back</button><button id="preview" class="primary">Preview file</button></div>
 </div>
 <div id="download" class="page" hidden>
 <h2 tabindex="-1">Your contact file</h2><p>Check the details before downloading Mira’s sample vCard.</p>

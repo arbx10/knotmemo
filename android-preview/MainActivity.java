@@ -57,7 +57,7 @@ public final class MainActivity extends Activity {
                 String path = uri.getPath();
                 if ("GET".equals(req.getMethod()) && "https".equals(uri.getScheme())
                         && HOST.equals(uri.getAuthority()) && path != null
-                        && path.matches("/(ocr/)?[a-zA-Z0-9_.-]+") && !path.contains("..")) {
+                        && path.matches("/((?:ocr|fonts)/)?[a-zA-Z0-9_.-]+") && !path.contains("..")) {
                     try {
                         String type = mime(path);
                         return new WebResourceResponse(type, type.startsWith("text/") ? "UTF-8" : null,
@@ -99,6 +99,7 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".css")) return "text/css";
         if (path.endsWith(".js")) return "text/javascript";
         if (path.endsWith(".webmanifest")) return "application/manifest+json";
+        if (path.endsWith(".woff2")) return "font/woff2";
         if (path.endsWith(".svg")) return "image/svg+xml";
         if (path.endsWith(".wasm")) return "application/wasm";
         if (path.endsWith(".txt")) return "text/plain";

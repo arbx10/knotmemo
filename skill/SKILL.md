@@ -52,3 +52,9 @@ Import phone columns as text. Report counts and unsupported fields.
 Keep within 4 MiB, 10,000 records and 64 methods per type.
 If conversion fails, diagnose it. Never bypass a rejected input through another converter.
 Remove intermediate files after delivery.
+
+## Visual output
+
+For designed pages and reports, follow [Favstar Forever](references/skill-style.md).
+Use the [project icon](assets/icon.svg) for visual exports. Keep text-only results compact.
+Separate card evidence from selected fields. Mark corrections and show exclusions before export.

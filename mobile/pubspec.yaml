@@ -16,3 +16,12 @@ dev_dependencies:
     sdk: flutter
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Ubuntu derivative KnotMemo
+      fonts:
+        - asset: fonts/Ubuntu-derivative-KnotMemo-Regular.ttf
+          weight: 400
+        - asset: fonts/Ubuntu-derivative-KnotMemo-Bold.ttf
+          weight: 700
+  assets:
+    - fonts/ubuntu-license.txt

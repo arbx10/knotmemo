@@ -64,3 +64,11 @@ Review signing configurations and review the included lockfile before releasing.
 [QR rendering](https://pub.dev/packages/qr_flutter) ·
 [Share sheets](https://pub.dev/packages/share_plus) ·
 [vCard 3.0](https://www.rfc-editor.org/rfc/rfc2426)
+
+## Interface and fonts
+
+The interface uses Favstar Forever colours and locally packaged type.
+Ubuntu derivative KnotMemo retains the original outlines and Latin coverage.
+We converted both weights from the web fonts to TrueType.
+These files retain the [Ubuntu Font Licence](fonts/ubuntu-license.txt).
+System fonts provide missing scripts and button labels.
