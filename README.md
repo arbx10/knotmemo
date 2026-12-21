@@ -29,7 +29,7 @@ The web preview keeps edits in memory. Reloading clears them. No contact databas
 - mobile/ contains Flutter source, bootstrap and tests. See mobile/README.md.
 - chatgpt/ contains an MCP widget and a private hosted adapter.
 - skill/ contains the current fictional-only Rust skill. Legacy Python fixtures remain for compatibility.
-- [All skills and reproducible downloads](https://github.com/arbx10/openai) include the same Rust skill.
+- [All skills and reproducible downloads](https://github.com/arbx10/koto) include the same Rust skill.
 - docs/ contains OCR limitations, notices and release gates.
 
 ## Verification
