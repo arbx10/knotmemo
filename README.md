@@ -2,7 +2,7 @@
 
 Public source · Private developer preview · 0.1.0 · Fictional contacts only
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
 
 Scan a printed sample. Review the fields. Share selected details through QR or vCard.
 
@@ -74,4 +74,4 @@ Made by Raj Basu (Aparajit Basu).
 
 Free and open source, under the MIT licence. See [CREDITS.md](CREDITS.md).
 
-Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.

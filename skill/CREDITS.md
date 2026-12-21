@@ -12,7 +12,7 @@ This project is free and open source, under the MIT licence.
 
 ## Places
 
-Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
 
 The copyright holder is named in [LICENSE](LICENSE).
 
