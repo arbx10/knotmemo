@@ -5,7 +5,7 @@
 - Use fictional records only. Never commit real contact details, images or credentials.
 - Keep personal previews private. Only the fixed fictional walkthrough is public. Public source is authorised for the fictional preview. No telemetry, server-side contact processing or model training.
 - Record uncertain proposals in docs/release.md. Leave them out of deployed code.
-- Before distribution, document applicable duties across India, Japan and the United States.
+- Before distribution, document applicable duties in India and the United States. Add the UK, the EU and Singapore before any release there. Japan waits until 01 Apr 2027.
 - Include regulatory, fiduciary, privacy, accessibility, security and local requirements.
 - Use government legal sources only. Record jurisdiction, effective dates and review dates.
 - Require qualified review for each jurisdiction. Unresolved issues block public release.

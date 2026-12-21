@@ -100,6 +100,7 @@ public final class MainActivity extends Activity {
         if (path.endsWith(".js")) return "text/javascript";
         if (path.endsWith(".webmanifest")) return "application/manifest+json";
         if (path.endsWith(".woff2")) return "font/woff2";
+        if (path.endsWith(".ttf")) return "font/ttf";
         if (path.endsWith(".svg")) return "image/svg+xml";
         if (path.endsWith(".wasm")) return "application/wasm";
         if (path.endsWith(".txt")) return "text/plain";

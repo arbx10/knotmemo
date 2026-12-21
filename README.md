@@ -2,6 +2,8 @@
 
 Public source · Private developer preview · 0.1.0 · Fictional contacts only
 
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
+
 Scan a printed sample. Review the fields. Share selected details through QR or vCard.
 
 ## Try the contact book
@@ -52,6 +54,7 @@ The JavaScript, Python and Dart clients do not yet invoke the Rust library. Main
 This snapshot contains no deployment credentials. Keep demo releases private. See docs/release.md before considering any distribution.
 
 Original project code uses the MIT license. Bundled assets retain their upstream notices.
+See [NOTICE.md](NOTICE.md) for trade marks and fonts.
 
 ## Try KnotMemo
 
@@ -60,3 +63,15 @@ Original project code uses the MIT license. Bundled assets retain their upstream
 - [Android test wrapper](android-preview/) bundles the web preview for offline use. The Flutter project remains separate.
 
 Use fictional examples only. The public walkthrough simulates the handwritten correction.
+
+## Credits
+
+Made by Raj Basu (Aparajit Basu).
+
+- LinkedIn: <https://www.linkedin.com/in/rajbasu>
+- Email: <contactrajbasu@gmail.com>
+- Business phone: +91 99586 25568
+
+Free and open source, under the MIT licence. See [CREDITS.md](CREDITS.md).
+
+Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This is a notice, not a licence term.
