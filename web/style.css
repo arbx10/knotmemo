@@ -11,6 +11,7 @@ header{background:#fff;border-top:4px solid #0097df;border-bottom:1px solid var(
 .bar,main,footer{width:min(1080px,92%);margin:auto}
 .bar,.actions,.brand,.heading,footer,footer span,.row,.search,.toolbar,.field,.cell,.line{display:flex;align-items:center}
 .bar,.heading,footer,.toolbar,.field{justify-content:space-between;gap:12px}
+footer{flex-wrap:wrap}
 .bar{min-height:84px}
 .brand{gap:11px;font-weight:750;font-size:24px;letter-spacing:-1.1px}
 .actions,.toolbar,.cell,footer span,.line{gap:9px}
