@@ -24,7 +24,7 @@ Use British spelling, sentence case and dates like 07 May 2026.
 Preserve original units, currencies and names. Identify sources and uncertainty.
 Use fictional examples in public releases. Keep account-specific information separate.
 
-## Favstar Forever web defaults
+## Forever Design System web defaults
 
 Use the supplied project tokens and one 640px column with 16px minimum gutters.
 Use white panels, no decorative shadows, 4px button corners and 6px card corners.

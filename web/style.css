@@ -112,7 +112,7 @@ dialog{padding:17px}
 .stack{grid-template-columns:minmax(0,1fr)}
 .alpha{padding:4px 8px; font:600 12px system-ui;letter-spacing:.4px;color:#00699c;border-radius:500px;background:#e6f5ff}
 
-/* Favstar Forever | Web foundation */
+/* Forever Design System (FDS) | Web foundation */
 :root {
   --page-bg: #dce2e6;
   --surface: #ffffff;
