@@ -51,7 +51,8 @@ The JavaScript, Python and Dart clients do not yet invoke the Rust library. Main
 
 ## Source control
 
-This snapshot contains no deployment credentials. Keep demo releases private. See docs/release.md before considering any distribution.
+This snapshot contains no deployment credentials. The fixed-text demo below is public.
+Keep other demo builds private. See docs/release.md before any distribution.
 
 Original project code uses the MIT license. Bundled assets retain their upstream notices.
 See [NOTICE.md](NOTICE.md) for trade marks and fonts.
