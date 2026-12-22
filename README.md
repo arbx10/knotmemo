@@ -61,6 +61,7 @@ See [NOTICE.md](NOTICE.md) for trade marks and fonts.
 
 - [Public demo](https://knotmemo-demo.arbx.chatgpt.site) uses preset fictional text. It accepts no uploads.
 - [Download the skill ZIP](https://github.com/arbx10/knotmemo/raw/refs/heads/main/downloads/NODO-skill.zip) or [inspect its source](skill/).
+  The ZIP leaves out two old Python files.
 - KnotMemo is now NODO. The old ZIP link, `downloads/KnotMemo-skill.zip`, still works and gives the same file.
 - [Android test wrapper](android-preview/) bundles the web preview for offline use. The Flutter project remains separate.
 

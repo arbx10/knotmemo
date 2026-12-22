@@ -27,6 +27,10 @@ const title = TextStyle(
   letterSpacing: 0,
 );
 
+const placesNotice =
+    'Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.';
+const makerLine = 'Made by Raj Basu. Free and open source, MIT licence.';
+
 void main() => runApp(const Nodo());
 
 class Nodo extends StatelessWidget {
@@ -201,7 +205,11 @@ class _BookState extends State<Book> {
               ],
             ),
             const SizedBox(height: 18),
-            if (found.isEmpty) const Text('No matches. Try a shorter search.'),
+            if (found.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 24),
+                child: Text('No matches. Try a shorter search.'),
+              ),
             for (final (i, card) in found.indexed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 24),
@@ -266,6 +274,11 @@ class _BookState extends State<Book> {
                   ],
                 ),
               ),
+            const Divider(height: 1),
+            const SizedBox(height: 14),
+            const Text(placesNotice, style: TextStyle(fontSize: 14)),
+            const SizedBox(height: 6),
+            const Text(makerLine, style: TextStyle(fontSize: 14)),
           ],
         ),
       ),

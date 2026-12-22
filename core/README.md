@@ -1,5 +1,7 @@
 # NODO contact interchange
 
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+
 Dependency-free Rust library and command-line converter. Processes UTF-8 text entirely in memory.
 No network calls, model calls, persistence or address-book permissions.
 The web client has its own JavaScript implementation.
