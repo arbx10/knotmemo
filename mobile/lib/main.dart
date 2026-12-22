@@ -205,7 +205,11 @@ class _BookState extends State<Book> {
               ],
             ),
             const SizedBox(height: 18),
-            if (found.isEmpty) const Text('No matches. Try a shorter search.'),
+            if (found.isEmpty)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 24),
+                child: Text('No matches. Try a shorter search.'),
+              ),
             for (final (i, card) in found.indexed)
               Padding(
                 padding: const EdgeInsets.only(bottom: 24),

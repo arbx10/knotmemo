@@ -63,6 +63,10 @@ void main() {
     );
     expect(find.text(placesNotice), findsOneWidget);
     expect(find.text(makerLine), findsOneWidget);
+    expect(
+      tester.getTopLeft(find.text(placesNotice)).dy,
+      greaterThan(tester.getBottomLeft(find.text('Aoi Reed')).dy),
+    );
     expect(tester.takeException(), isNull);
   });
 
