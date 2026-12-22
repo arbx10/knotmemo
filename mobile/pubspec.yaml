@@ -1,4 +1,4 @@
-name: knotmemo
+name: nodo
 description: Fictional, session-only contact exchange laboratory.
 publish_to: none
 version: 0.1.0+1
@@ -17,11 +17,11 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   fonts:
-    - family: Ubuntu derivative KnotMemo
+    - family: Ubuntu derivative NODO
       fonts:
-        - asset: fonts/Ubuntu-derivative-KnotMemo-Regular.ttf
+        - asset: fonts/Ubuntu-derivative-NODO-Regular.ttf
           weight: 400
-        - asset: fonts/Ubuntu-derivative-KnotMemo-Bold.ttf
+        - asset: fonts/Ubuntu-derivative-NODO-Bold.ttf
           weight: 700
   assets:
     - fonts/ubuntu-license.txt

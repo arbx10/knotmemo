@@ -43,7 +43,7 @@ def check_ui(html):
         <script>window.onmessage=e=>{
          const m=e.data;
          if(m.method==='ui/initialize') e.source.postMessage({jsonrpc:'2.0',id:m.id,result:{protocolVersion:'2026-01-26'}},'*');
-         if(m.method==='ui/notifications/initialized') e.source.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{structuredContent:{demo:'knotmemo-v1',preset:'minimal'}}},'*');
+         if(m.method==='ui/notifications/initialized') e.source.postMessage({jsonrpc:'2.0',method:'ui/notifications/tool-result',params:{structuredContent:{demo:'nodo-v1',preset:'minimal'}}},'*');
         }</script>""")
         page.locator("iframe").evaluate("(f,html)=>f.srcdoc=html",html)
         frame=page.frame_locator("iframe")
@@ -71,7 +71,7 @@ if __name__ == "__main__":
         s.bind(("127.0.0.1",0))
         port=s.getsockname()[1]
     proc=subprocess.Popen([sys.executable,"-B",str(Path(__file__).with_name("server.py"))],
-                          env={**os.environ,"KNOTMEMO_PORT":str(port)})
+                          env={**os.environ,"NODO_PORT":str(port)})
     try:
         for _ in range(100):
             try:

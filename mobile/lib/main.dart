@@ -19,7 +19,7 @@ const buttonShape = RoundedRectangleBorder(
   borderRadius: BorderRadius.all(Radius.circular(4)),
 );
 const title = TextStyle(
-  fontFamily: 'Ubuntu derivative KnotMemo',
+  fontFamily: 'Ubuntu derivative NODO',
   fontFamilyFallback: fallbackFonts,
   fontSize: 28,
   color: ink,
@@ -27,16 +27,16 @@ const title = TextStyle(
   letterSpacing: 0,
 );
 
-void main() => runApp(const KnotMemo());
+void main() => runApp(const Nodo());
 
-class KnotMemo extends StatelessWidget {
-  const KnotMemo({super.key});
+class Nodo extends StatelessWidget {
+  const Nodo({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'KnotMemo',
+    title: 'NODO',
     debugShowCheckedModeBanner: false,
     theme: ThemeData(
-      fontFamily: 'Ubuntu derivative KnotMemo',
+      fontFamily: 'Ubuntu derivative NODO',
       fontFamilyFallback: fallbackFonts,
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
@@ -148,7 +148,7 @@ class _BookState extends State<Book> {
         .toList();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('KnotMemo', style: title),
+        title: const Text('NODO', style: title),
         actions: [
           IconButton(
             tooltip: 'Add card',
@@ -482,7 +482,7 @@ class Exchange extends StatelessWidget {
               mimeType: 'text/vcard',
             ),
           ],
-          fileNameOverrides: ['knotmemo.vcf'],
+          fileNameOverrides: ['nodo.vcf'],
           sharePositionOrigin: box.localToGlobal(Offset.zero) & box.size,
         ),
       );

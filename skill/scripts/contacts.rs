@@ -1,6 +1,6 @@
 //! Offline conversion for fictional contact fixtures. No third-party dependencies.
-//! rustc --edition=2021 -O scripts/contacts.rs -o knotmemo
-//! rustc --edition=2021 --test scripts/contacts.rs -o test-knotmemo
+//! rustc --edition=2021 -O scripts/contacts.rs -o nodo
+//! rustc --edition=2021 --test scripts/contacts.rs -o test-nodo
 #![forbid(unsafe_code)]
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -656,7 +656,7 @@ fn save(dest: &Path, bytes: &[u8]) -> Res<()> {
 
 fn run(args: &[std::ffi::OsString]) -> Res<()> {
     if args.len() == 1 && args[0] == "--help" {
-        println!("Usage: knotmemo --fictional-only INPUT OUTPUT");
+        println!("Usage: nodo --fictional-only INPUT OUTPUT");
         println!("Use synthetic UTF-8 .json, .csv or .vcf files only.");
         println!(
             "Use example.org, example.net, example.com and synthetic +1 202 555 01xx numbers."
@@ -665,7 +665,7 @@ fn run(args: &[std::ffi::OsString]) -> Res<()> {
         return Ok(());
     }
     if args.len() != 3 || args[0] != "--fictional-only" {
-        return Err("Usage: knotmemo --fictional-only INPUT OUTPUT");
+        return Err("Usage: nodo --fictional-only INPUT OUTPUT");
     }
     let src = Path::new(&args[1]);
     let dest = Path::new(&args[2]);
@@ -788,7 +788,7 @@ mod tests {
     fn guard_limits_and_no_overwrite() {
         assert!(run(&["input.json".into(), "output.vcf".into()]).is_err());
         assert!(convert(&"x".repeat(INPUT_LIMIT + 1), "json", "vcf").is_err());
-        let dir = std::env::temp_dir().join(format!("knotmemo-fixtures-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("nodo-fixtures-{}", std::process::id()));
         std::fs::create_dir(&dir).unwrap();
         let dest = dir.join("result.vcf");
         save(&dest, b"original").unwrap();

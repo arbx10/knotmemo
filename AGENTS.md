@@ -1,4 +1,4 @@
-# KnotMemo development rules
+# NODO development rules
 
 - Prefer the smallest change that passes meaningful tests. Reuse existing components.
 - Keep exports consistent across clients. Test exclusions before adding shared fields.

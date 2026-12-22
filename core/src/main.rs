@@ -1,11 +1,11 @@
 #![forbid(unsafe_code)]
-use knotmemo_core::{
+use nodo_core::{
     parse_google_csv, parse_vcards, write_google_csv, write_vcards, Version, MAX_INPUT,
 };
 use std::io::{self, Read, Write};
 use std::process::ExitCode;
 
-const USAGE: &str = "usage: knotmemo-core <vcf|csv> <vcf3|vcf4|csv> < input > output";
+const USAGE: &str = "usage: nodo-core <vcf|csv> <vcf3|vcf4|csv> < input > output";
 fn run() -> Result<(), &'static str> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let [from, to] = args.as_slice() else {

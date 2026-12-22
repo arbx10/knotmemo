@@ -1,4 +1,4 @@
-# KnotMemo · Flutter laboratory
+# NODO · Flutter laboratory
 
 Fictional contacts only. No native binary is included. This source requires Flutter.
 
@@ -68,7 +68,7 @@ Review signing configurations and review the included lockfile before releasing.
 ## Interface and fonts
 
 The interface uses Forever Design System colours and locally packaged type.
-Ubuntu derivative KnotMemo retains the original outlines and Latin coverage.
-We converted both weights from the web fonts to TrueType.
+Ubuntu derivative NODO retains the original outlines and Latin coverage.
+We converted both weights from our earlier web fonts to TrueType.
 These files retain the [Ubuntu Font Licence](fonts/ubuntu-license.txt).
 System fonts provide missing scripts and button labels.

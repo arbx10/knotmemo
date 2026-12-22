@@ -1,4 +1,4 @@
-# KnotMemo contact interchange
+# NODO contact interchange
 
 Dependency-free Rust library and command-line converter. Processes UTF-8 text entirely in memory.
 No network calls, model calls, persistence or address-book permissions.
@@ -18,9 +18,9 @@ node tests/web-parity.mjs
 ## Convert locally
 
 ```sh
-target/release/knotmemo-core csv vcf3 < contacts.csv > shared.vcf
-target/release/knotmemo-core vcf csv < contacts.vcf > google.csv
-target/release/knotmemo-core vcf vcf4 < contacts.vcf > converted.vcf
+target/release/nodo-core csv vcf3 < contacts.csv > shared.vcf
+target/release/nodo-core vcf csv < contacts.vcf > google.csv
+target/release/nodo-core vcf vcf4 < contacts.vcf > converted.vcf
 ```
 
 Choose distinct output paths. Shell redirection truncates existing output files immediately.
@@ -34,7 +34,7 @@ No export includes photos, unknown extensions or raw input.
 The library supports per-value selection. A default selection exports only the display name.
 
 ```rust
-use knotmemo_core::{parse_vcards, Selection, Version, write_vcards};
+use nodo_core::{parse_vcards, Selection, Version, write_vcards};
 
 let cards = parse_vcards("BEGIN:VCARD\nVERSION:4.0\nFN:Mira\nTEL:00123\nEND:VCARD")?;
 let selected = cards[0].select(&Selection {

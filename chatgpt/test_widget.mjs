@@ -16,7 +16,7 @@ assert.equal(sent[0].method,"ui/initialize");
 const deliver=data=>receive({source:parent,data:{jsonrpc:"2.0",...data}});
 deliver({id:1,result:{}});
 assert.equal(sent[1].method,"ui/notifications/initialized");
-const preset=value=>deliver({method:"ui/notifications/tool-result",params:{structuredContent:{demo:"knotmemo-v1",preset:value}}});
+const preset=value=>deliver({method:"ui/notifications/tool-result",params:{structuredContent:{demo:"nodo-v1",preset:value}}});
 assert.match(els.vcf.textContent,/EMAIL/);
 assert.doesNotMatch(els.vcf.textContent,/TEL;/);
 preset("minimal");

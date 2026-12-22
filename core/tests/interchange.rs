@@ -1,4 +1,4 @@
-use knotmemo_core::*;
+use nodo_core::*;
 fn sample() -> Contact {
     Contact {
         name: "তামিল 日本語 தமிழ் राज, A;B \\ Q".repeat(5),
@@ -143,7 +143,7 @@ fn guard_property_and_formula_injection() {
 fn cli_uses_stdio_without_leaking_notes() {
     use std::io::Write;
     use std::process::{Command, Stdio};
-    let mut child = Command::new(env!("CARGO_BIN_EXE_knotmemo-core"))
+    let mut child = Command::new(env!("CARGO_BIN_EXE_nodo-core"))
         .args(["csv", "vcf4"])
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

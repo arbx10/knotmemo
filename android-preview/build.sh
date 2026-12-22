@@ -3,7 +3,7 @@
 set -eu
 umask 077
 here=$(CDPATH= cd -- "$(dirname "$0")" && pwd)
-out="${1:-$PWD/KnotMemo-test.apk}"
+out="${1:-$PWD/NODO-test.apk}"
 case "$out" in /*) ;; *) out="$PWD/$out";; esac
 if [ -e "$out" ]; then echo 'Choose a new output filename.' >&2; exit 1; fi
 : "${ANDROID_SDK_ROOT:?Set ANDROID_SDK_ROOT to an Android SDK with platform 35 and build tools 35.0.0}"
@@ -21,14 +21,14 @@ s=p.read_text()
 marker='function save(data,name){'
 if s.count(marker)!=1:
     raise SystemExit('Review Android export integration after web changes.')
-p.write_text(s.replace(marker,marker+'\n if (window.KnotMemoExport) {window.KnotMemoExport.save(data,name);return}'))
+p.write_text(s.replace(marker,marker+'\n if (window.NodoExport) {window.NodoExport.save(data,name);return}'))
 PY
 if [ -n "${ECJ_JAR:-}" ]; then
   java -jar "$ECJ_JAR" -proc:none -1.8 -encoding UTF-8 -bootclasspath "$platform:$tools/core-lambda-stubs.jar" -d "$tmp/classes" "$here/MainActivity.java"
 else
   javac --release 8 -encoding UTF-8 -classpath "$platform" -d "$tmp/classes" "$here/MainActivity.java"
 fi
-"$tools/d8" --min-api 26 --lib "$platform" --output "$tmp/dex" "$tmp/classes/org/knotmemo/preview/"*.class
+"$tools/d8" --min-api 26 --lib "$platform" --output "$tmp/dex" "$tmp/classes/org/nodo/preview/"*.class
 "$tools/aapt2" compile --dir "$here/res" -o "$tmp/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest "$here/AndroidManifest.xml" -A "$tmp/assets" -o "$tmp/package.apk" "$tmp/res.zip"
 python3 - "$tmp" <<'PY'
@@ -40,7 +40,7 @@ with ZipFile(base/'package.apk','a') as z: z.write(base/'dex/classes.dex','class
 PY
 "$tools/zipalign" -f 4 "$tmp/package.apk" "$tmp/aligned.apk"
 head -c 30 /dev/urandom | base64 > "$tmp/password"
-keytool -genkeypair -alias test -keyalg RSA -keysize 3072 -keystore "$tmp/test.p12" -storepass:file "$tmp/password" -validity 3650 -dname 'CN=KnotMemo Local Test, OU=Fictional Demo'
+keytool -genkeypair -alias test -keyalg RSA -keysize 3072 -keystore "$tmp/test.p12" -storepass:file "$tmp/password" -validity 3650 -dname 'CN=NODO Local Test, OU=Fictional Demo'
 "$tools/apksigner" sign --v4-signing-enabled false --ks "$tmp/test.p12" --ks-key-alias test --ks-pass "file:$tmp/password" --out "$out" "$tmp/aligned.apk"
 "$tools/apksigner" verify --verbose --print-certs "$out"
 "$tools/zipalign" -c 4 "$out"

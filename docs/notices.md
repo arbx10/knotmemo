@@ -27,6 +27,6 @@ Tesseract.js, core, English language data and bundled notices appear under web/o
 Ubuntu fonts: Copyright 2011 Canonical Ltd., under the Ubuntu Font Licence 1.0.
 The web preview, the demo and the ChatGPT widget carry Canonical's unmodified files.
 Those are Ubuntu-R.ttf and Ubuntu-B.ttf.
-The mobile build carries a renamed subset, "Ubuntu derivative KnotMemo".
+The mobile build carries a renamed subset, "Ubuntu derivative NODO".
 The licence asks for that name on modified versions.
 Each fonts folder holds the licence text.

@@ -1,4 +1,4 @@
-# KnotMemo
+# NODO
 
 Public source · Private developer preview · 0.1.0 · Fictional contacts only
 
@@ -51,15 +51,17 @@ The JavaScript, Python and Dart clients do not yet invoke the Rust library. Main
 
 ## Source control
 
-This snapshot contains no deployment credentials. Keep demo releases private. See docs/release.md before considering any distribution.
+This snapshot contains no deployment credentials. The fixed-text demo below is public.
+Keep other demo builds private. See docs/release.md before any distribution.
 
 Original project code uses the MIT license. Bundled assets retain their upstream notices.
 See [NOTICE.md](NOTICE.md) for trade marks and fonts.
 
-## Try KnotMemo
+## Try NODO
 
 - [Public demo](https://knotmemo-demo.arbx.chatgpt.site) uses preset fictional text. It accepts no uploads.
-- [Download the skill ZIP](https://github.com/arbx10/knotmemo/raw/refs/heads/main/downloads/KnotMemo-skill.zip) or [inspect its source](skill/).
+- [Download the skill ZIP](https://github.com/arbx10/knotmemo/raw/refs/heads/main/downloads/NODO-skill.zip) or [inspect its source](skill/).
+- KnotMemo is now NODO. The old ZIP link, `downloads/KnotMemo-skill.zip`, still works and gives the same file.
 - [Android test wrapper](android-preview/) bundles the web preview for offline use. The Flutter project remains separate.
 
 Use fictional examples only. The public walkthrough simulates the handwritten correction.
