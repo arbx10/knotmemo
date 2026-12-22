@@ -8,8 +8,8 @@ if [ -e android ] || [ -e ios ]; then
 fi
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-flutter create --no-pub --platforms=android,ios --org org.example --project-name knotmemo "$tmp/knotmemo"
-cp -R "$tmp/knotmemo/android" "$tmp/knotmemo/ios" .
+flutter create --no-pub --platforms=android,ios --org org.example --project-name nodo "$tmp/nodo"
+cp -R "$tmp/nodo/android" "$tmp/nodo/ios" .
 # A dedicated release manifest strips network permissions added by dependencies.
 mkdir -p android/app/src/release
 cat > android/app/src/release/AndroidManifest.xml <<'XML'

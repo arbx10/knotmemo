@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>KnotMemo | Review sample</title>
+<title>NODO | Review sample</title>
 <style>/* Forever Design System (FDS) | Web foundation */
 :root {
   --page-bg: #dce2e6;
@@ -187,7 +187,7 @@ button:hover{border-color:var(--rule)}
 @media(max-width:500px){main{padding:16px}.id{gap:12px}.initials{width:46px;font-size:18px}#download{width:100%}button{flex:1 0 auto;padding-inline:8px}}
 </style>
 <main>
-<header><b>KnotMemo</b><span>Fictional sample</span></header>
+<header><b>NODO</b><span>Fictional sample</span></header>
 <div class="id"><div class="initials" aria-hidden="true">MS</div><div><h1 id="name"></h1><p id="subtitle"></p></div></div>
 <fieldset><legend>Choose what to share</legend>
 <label class="row"><input type="checkbox" id="job"><span>Title and organisation<small id="work"></small></span></label>
@@ -203,7 +203,7 @@ button:hover{border-color:var(--rule)}
 </main>
 <script>
 "use strict";
-const contact=__KM_EXAMPLE__;
+const contact=__NODO_EXAMPLE__;
 const el=id=>document.getElementById(id);
 for (const id of ["name","email","site","phone","previous"]) el(id).textContent=contact[id];
 el("subtitle").textContent=el("work").textContent=contact.title+" · "+contact.company;
@@ -228,7 +228,7 @@ el("workPreset").onclick=()=>{dirty=true;preset("work")};
 el("download").onclick=()=>{
  const link=document.createElement("a");
  const url=URL.createObjectURL(new Blob([el("vcf").textContent],{type:"text/vcard;charset=utf-8"}));
- link.href=url;link.download="knotmemo-sample.vcf";document.body.append(link);link.click();link.remove();
+ link.href=url;link.download="nodo-sample.vcf";document.body.append(link);link.click();link.remove();
  setTimeout(()=>URL.revokeObjectURL(url),30000);
  el("status").textContent="Download requested. If blocked, copy the vCard text above.";
 };
@@ -243,9 +243,9 @@ if(parent!==window){
      new ResizeObserver(()=>send({method:"ui/notifications/size-changed",params:{height:Math.ceil(document.querySelector("main").getBoundingClientRect().height)}})).observe(document.querySelector("main"));
    }
    const payload=msg.params?.structuredContent;
-   if(ready&&!dirty&&msg.method==="ui/notifications/tool-result"&&payload?.demo==="knotmemo-v1"&&["minimal","work"].includes(payload.preset))preset(payload.preset);
+   if(ready&&!dirty&&msg.method==="ui/notifications/tool-result"&&payload?.demo==="nodo-v1"&&["minimal","work"].includes(payload.preset))preset(payload.preset);
  });
- send({id:1,method:"ui/initialize",params:{appInfo:{name:"knotmemo",version:"0.1.0"},appCapabilities:{},protocolVersion:"2026-01-26"}});
+ send({id:1,method:"ui/initialize",params:{appInfo:{name:"nodo",version:"0.1.0"},appCapabilities:{},protocolVersion:"2026-01-26"}});
 }
 </script>
 </html>

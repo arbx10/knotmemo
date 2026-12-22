@@ -1,4 +1,4 @@
-# KnotMemo | ChatGPT widget alpha
+# NODO | ChatGPT widget alpha
 
 Review one fictional visiting card and export selected fields as vCard 3.0.
 The example simulates a handwritten replacement. It performs no actual OCR.
@@ -19,14 +19,14 @@ python3 -B server.py
 ```
 
 Connect a local Streamable HTTP MCP client to `http://127.0.0.1:8787/mcp`.
-Set `KNOTMEMO_PORT` to change the port.
+Set `NODO_PORT` to change the port.
 Call `review_sample` with `{"preset":"work"}` or `{"preset":"minimal"}`.
 Both presets require explicit confirmation before sharing the replacement number.
 The bundled HTML is a template. Read it through the MCP resource.
 For a standalone preview, write the rendered template locally:
 
 ```sh
-python3 -B -c 'import server; print(server.widget())' > /tmp/knotmemo-preview.html
+python3 -B -c 'import server; print(server.widget())' > /tmp/nodo-preview.html
 ```
 
 Open that file locally. The standalone preset defaults to work.

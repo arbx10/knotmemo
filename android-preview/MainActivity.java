@@ -1,4 +1,4 @@
-package org.knotmemo.preview;
+package org.nodo.preview;
 
 import android.app.Activity;
 import android.content.Intent;
@@ -90,7 +90,7 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        web.addJavascriptInterface(new LocalExport(), "KnotMemoExport");
+        web.addJavascriptInterface(new LocalExport(), "NodoExport");
         web.loadUrl(HOME);
     }
 
@@ -162,7 +162,7 @@ public final class MainActivity extends Activity {
         if (chooser != null) chooser.onReceiveValue(null);
         chooser = null;
         output = null;
-        web.removeJavascriptInterface("KnotMemoExport");
+        web.removeJavascriptInterface("NodoExport");
         web.destroy();
         super.onDestroy();
     }

@@ -1,4 +1,4 @@
-# KnotMemo Test for Android
+# NODO Test for Android
 
 Private fictional-data preview. Android 8 or later with an updated Android System WebView.
 This small Java wrapper uses the bundled web client, separate from the Flutter prototype.
@@ -19,7 +19,7 @@ Use a Linux environment with a JDK, Python 3 and Android SDK platform 35.
 Install Android build tools 35.0.0. Export ANDROID_SDK_ROOT and run:
 
 ```sh
-sh android-preview/build.sh /path/outside/repository/KnotMemo-test.apk
+sh android-preview/build.sh /path/outside/repository/NODO-test.apk
 ```
 
 Optional ECJ_JAR points to Eclipse compiler 3.40.0 instead of javac.

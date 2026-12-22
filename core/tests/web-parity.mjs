@@ -15,7 +15,7 @@ for (const [from, to, input, expected] of [
   ['csv', 'vcf3', makeCSV([contact]), makeVCard(contact)],
   ['vcf', 'csv', makeVCard(contact), makeCSV([contact])]
 ]) {
-  const actual = execFileSync('target/release/knotmemo-core', [from, to], { input, encoding: 'utf8' })
+  const actual = execFileSync('target/release/nodo-core', [from, to], { input, encoding: 'utf8' })
   assert.equal(actual, expected)
 }
 console.log('Web/Rust parity passed for sample CSV and VCF 3')

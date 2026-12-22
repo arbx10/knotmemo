@@ -1,9 +1,9 @@
 [package]
-name = "knotmemo-core"
+name = "nodo-core"
 version = "0.1.0"
 edition = "2021"
 rust-version = "1.70"
-description = "Offline, text-only contact interchange for KnotMemo"
+description = "Offline, text-only contact interchange for NODO"
 license = "MIT"
 publish = false
 

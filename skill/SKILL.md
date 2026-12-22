@@ -1,9 +1,9 @@
 ---
-name: knotmemo
+name: nodo
 description: Preview fictional visiting cards and handwritten corrections. Convert synthetic fixtures between vCard, Google CSV and JSON. Use invented examples only.
 ---
 
-# KnotMemo
+# NODO
 
 ## Protect fictional scope
 
@@ -40,10 +40,10 @@ Compile [converter](scripts/contacts.rs) alongside [JSON module](scripts/contact
 Use a fresh private work directory and adjust paths accordingly.
 
 ```sh
-rustc --edition=2021 -O scripts/contacts.rs -o knotmemo
-./knotmemo --fictional-only sample.json output.vcf
-./knotmemo --fictional-only output.vcf review.json
-./knotmemo --fictional-only review.json output.csv
+rustc --edition=2021 -O scripts/contacts.rs -o nodo
+./nodo --fictional-only sample.json output.vcf
+./nodo --fictional-only output.vcf review.json
+./nodo --fictional-only review.json output.csv
 ```
 
 Check the exported record includes 0101 and omits 0102.

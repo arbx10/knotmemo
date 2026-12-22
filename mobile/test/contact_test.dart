@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-import 'package:knotmemo/contact.dart';
-import 'package:knotmemo/main.dart';
+import 'package:nodo/contact.dart';
+import 'package:nodo/main.dart';
 
 void main() {
   test('name only by default and private fields never leave the card', () {
@@ -42,7 +42,7 @@ void main() {
   });
 
   testWidgets('create and find a session card', (tester) async {
-    await tester.pumpWidget(const KnotMemo());
+    await tester.pumpWidget(const Nodo());
     await tester.tap(find.text('New card'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'Fictional Finch');
