@@ -27,6 +27,10 @@ const title = TextStyle(
   letterSpacing: 0,
 );
 
+const placesNotice =
+    'Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.';
+const makerLine = 'Made by Raj Basu. Free and open source, MIT licence.';
+
 void main() => runApp(const Nodo());
 
 class Nodo extends StatelessWidget {
@@ -266,6 +270,11 @@ class _BookState extends State<Book> {
                   ],
                 ),
               ),
+            const Divider(height: 1),
+            const SizedBox(height: 14),
+            const Text(placesNotice, style: TextStyle(fontSize: 14)),
+            const SizedBox(height: 6),
+            const Text(makerLine, style: TextStyle(fontSize: 14)),
           ],
         ),
       ),

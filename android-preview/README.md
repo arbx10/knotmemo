@@ -1,5 +1,7 @@
 # NODO Test for Android
 
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+
 Private fictional-data preview. Android 8 or later with an updated Android System WebView.
 This small Java wrapper uses the bundled web client, separate from the Flutter prototype.
 

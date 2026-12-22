@@ -54,6 +54,18 @@ void main() {
     expect(find.text('No matches. Try a shorter search.'), findsOneWidget);
   });
 
+  testWidgets('home ends with the places notice and the maker', (tester) async {
+    await tester.pumpWidget(const Nodo());
+    await tester.scrollUntilVisible(
+      find.text(makerLine),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text(placesNotice), findsOneWidget);
+    expect(find.text(makerLine), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('share review begins with no optional fields selected', (
     tester,
   ) async {

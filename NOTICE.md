@@ -5,7 +5,7 @@ Made for India, the USA, the UK, the EU and Singapore only. We do not offer it f
 ## Trade marks
 
 NODO is not affiliated with, endorsed by or sponsored by OpenAI.
-ChatGPT is a trade mark of OpenAI.
+ChatGPT and OpenAI are trade marks of OpenAI.
 QR Code is a registered trade mark of DENSO WAVE INCORPORATED.
 Other names belong to their owners.
 

@@ -1,5 +1,7 @@
 # NODO · Flutter laboratory
 
+> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+
 Fictional contacts only. No native binary is included. This source requires Flutter.
 
 ## Build locally
@@ -50,11 +52,11 @@ Review signing configurations and review the included lockfile before releasing.
 - Dart implements a small vCard 3.0 exporter. Rust integration remains open.
   Importers may discard repeated titles. Oversized exchanges default to file export.
 - No OCR, permissions for real records, identity verification, CSV or cloud exchange here.
-- Dart 3.14.2 passed nine standalone contact and export checks.
+- Dart 3.14.4 passed nine standalone contact and export checks.
   Reproduce with `dart tool/smoke.dart` and `dart analyze lib/contact.dart tool/smoke.dart`.
-  Flutter 3.50.1 with Dart 3.14.0 resolved dependencies.
+  Flutter 3.50.4 with Dart 3.14.4 resolved dependencies.
   Android and iOS wrapper generation passed in an isolated copy.
-  Flutter analysis passed without issues. All five tests passed, including two widget tests.
+  Flutter analysis passed without issues. All six tests passed, including three widget tests.
   Native builds, physical-device QR imports and system sharing remain unverified.
 
 ## References
