@@ -13,7 +13,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$tmp/classes" "$tmp/dex" "$tmp/assets"
 cp -R "$here/../web/." "$tmp/assets/"
-python3 - "$tmp/assets/app.js" <<'PY'
+python3 -I - "$tmp/assets/app.js" <<'PY'
 from pathlib import Path
 import sys
 p=Path(sys.argv[1])
@@ -31,7 +31,7 @@ fi
 "$tools/d8" --min-api 26 --lib "$platform" --output "$tmp/dex" "$tmp/classes/org/nodo/preview/"*.class
 "$tools/aapt2" compile --dir "$here/res" -o "$tmp/res.zip"
 "$tools/aapt2" link -I "$platform" --manifest "$here/AndroidManifest.xml" -A "$tmp/assets" -o "$tmp/package.apk" "$tmp/res.zip"
-python3 - "$tmp" <<'PY'
+python3 -I - "$tmp" <<'PY'
 from pathlib import Path
 from zipfile import ZipFile
 import sys

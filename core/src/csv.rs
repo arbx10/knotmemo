@@ -1,16 +1,50 @@
 use super::{input, validate_all, Contact, Result, MAX_CONTACTS, MAX_VALUES};
 use std::collections::HashSet;
 
+fn risky(s: &str) -> bool {
+    s.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '\u{feff}' | '\u{200b}'))
+        .starts_with(['=', '+', '-', '@', '＝', '＋', '－', '＠'])
+}
+
+// International dial strings stay bare so Contacts can import them.
+// Their characters cannot call a function or a program. An extension may follow.
+// An extension mark can also be a cell name, as "x5" is.
+fn dial(s: &str) -> bool {
+    let Some(rest) = s.trim().strip_prefix('+') else {
+        return false;
+    };
+    let end = rest
+        .find(|c: char| !(c.is_ascii_digit() || " ()-.".contains(c)))
+        .unwrap_or(rest.len());
+    let (number, tail) = rest.split_at(end);
+    if !number.bytes().any(|b| b.is_ascii_digit()) {
+        return false;
+    }
+    if tail.is_empty() {
+        return true;
+    }
+    // "+1-x5" would subtract cell X5. No sign or open bracket may touch the mark.
+    let tail = tail.to_ascii_lowercase();
+    !number.trim_end().ends_with(['-', '('])
+        && [";ext=", "ext.", "ext", "x", "#"].iter().any(|mark| {
+            tail.strip_prefix(mark).is_some_and(|n| {
+                let n = n.trim_start();
+                (1..=11).contains(&n.len()) && n.bytes().all(|b| b.is_ascii_digit())
+            })
+        })
+}
+
 fn cell(out: &mut String, s: &str, phone: bool) -> Result<()> {
-    let start = s.trim_start();
-    let safe_plus = phone
-        && start.starts_with('+')
-        && start[1..]
-            .chars()
-            .all(|x| x.is_ascii_digit() || " ()-.".contains(x))
-        && start[1..].chars().any(|x| x.is_ascii_digit());
-    if start.starts_with(['=', '+', '-', '@', '＝', '＋', '－', '＠']) && !safe_plus {
+    if risky(s) && !(phone && dial(s)) {
         return Err("possible spreadsheet formula, review field or use VCF");
+    }
+    // Some regions split CSV on semicolons, even inside quotes. Check each later part as a cell.
+    if s.split(';').skip(1).any(|part| {
+        risky(part.trim_start_matches(|c: char| {
+            c.is_whitespace() || matches!(c, '"' | '\u{feff}' | '\u{200b}')
+        }))
+    }) {
+        return Err("possible spreadsheet formula after a semicolon, review field or use VCF");
     }
     out.push('"');
     out.push_str(&s.replace('"', "\"\""));
@@ -156,16 +190,18 @@ pub fn parse_google_csv(s: &str) -> Result<Vec<Contact>> {
             if v.trim().is_empty() {
                 continue;
             }
+            // The web writer marks a possible formula with one leading apostrophe.
+            let v = v.strip_prefix('\'').filter(|rest| risky(rest)).unwrap_or(v);
             match h.as_str() {
-                "name" | "full name" => c.name = v.clone(),
+                "name" | "full name" => c.name = v.to_owned(),
                 "name prefix" => names[0] = v,
                 "first name" | "given name" => names[1] = v,
                 "middle name" | "additional name" => names[2] = v,
                 "last name" | "family name" => names[3] = v,
                 "name suffix" => names[4] = v,
-                "organization name" | "organization 1 - name" => c.company = v.clone(),
-                "organization title" | "organization 1 - title" => c.title = v.clone(),
-                "notes" => c.notes = v.clone(),
+                "organization name" | "organization 1 - name" => c.company = v.to_owned(),
+                "organization title" | "organization 1 - title" => c.title = v.to_owned(),
+                "notes" => c.notes = v.to_owned(),
                 _ => {
                     if let Some((label, n)) = numbered(h) {
                         let k = match label {
@@ -177,7 +213,13 @@ pub fn parse_google_csv(s: &str) -> Result<Vec<Contact>> {
                         if !(1..=MAX_VALUES).contains(&n) {
                             return Err("value index out of range");
                         }
-                        methods[k].push((n, v.clone()));
+                        // Google joins several values of one label with " ::: ".
+                        methods[k].extend(
+                            v.split(" ::: ")
+                                .map(str::trim)
+                                .filter(|x| !x.is_empty())
+                                .map(|x| (n, x.to_owned())),
+                        );
                     }
                 }
             }

@@ -17,6 +17,8 @@ enum Value {
 const INVALID: &str = "Malformed JSON";
 const METHODS: [&str; 3] = ["phones", "emails", "urls"];
 const OMITTED: &str = "Omitted private or unsupported JSON fields";
+// Our export needs over 10 bytes per value, so this covers any export up to 4 MiB.
+const MAX_VALUES: usize = 500_000;
 
 struct Parser<'a> {
     chars: Peekable<Chars<'a>>,
@@ -251,7 +253,7 @@ fn methods(values: Value, warnings: &mut Warnings) -> Res<Vec<Method>> {
 pub(super) fn parse(input: &str, warnings: &mut Warnings) -> Res<Vec<Card>> {
     let mut parser = Parser {
         chars: input.trim_start_matches('\u{feff}').chars().peekable(),
-        remaining: 100_000,
+        remaining: MAX_VALUES,
     };
     let records = match parser.value(0)? {
         Value::List(entries) => entries,

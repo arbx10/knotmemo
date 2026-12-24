@@ -2,7 +2,7 @@
 
 Public source · Private developer preview · 0.1.0 · Fictional contacts only
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+> Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.
 
 Scan a printed sample. Review the fields. Share selected details through QR or vCard.
 
@@ -77,4 +77,4 @@ Raj is a pretty weird and goofy guy. Raj keeps trying different things: daydream
 
 Free and open source, under the MIT licence. See [CREDITS.md](CREDITS.md).
 
-Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.

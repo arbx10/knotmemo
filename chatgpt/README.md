@@ -1,6 +1,6 @@
 # NODO | ChatGPT widget alpha
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+> Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.
 
 Review one fictional visiting card and export selected fields as vCard 3.0.
 The example simulates a handwritten replacement. It performs no actual OCR.
@@ -8,6 +8,7 @@ No personal input, uploads, network lookups, model calls or database.
 The widget generates a download only when requested.
 Private notes stay outside the tool schema and vCard.
 The development server listens on loopback. A separate private adapter is deployed.
+The adapter code stores nothing. A host can still log connection details. The chat client may send extra details, such as locale and rough location.
 
 ## Run locally
 
@@ -43,6 +44,7 @@ node test_widget.mjs
 ```
 
 Both passed locally using Python 3.12.16, MCP 1.29.0 and Node 24.22.3.
+Both passed again on 24 Dec 2026 using Python 3.13.18, MCP 1.30.0 and Node 22.23.5.
 MCP tests cover real local HTTP discovery, resource retrieval and preset validation.
 The Node test runs the actual script against simulated DOM and host objects.
 It checks opt-in, exact CRLF bytes, exclusions and reset.
@@ -57,7 +59,8 @@ python3 -B test_demo.py --browser
 ```
 
 Set `CHROMIUM_PATH` for an existing Chromium binary.
-Browser validation remains pending because this environment lacked the Chromium executable.
+Chromium passed this test on 23 Dec 2026, inside a mock host.
+The page made no network requests.
 Live ChatGPT rendering, mobile downloads and native Contacts imports remain unverified.
 
 ## Integration notes
@@ -69,6 +72,10 @@ It sends initialization and size notifications only.
 The private connector is installed. No public listing was submitted.
 Live chat rendering still needs verification inside ChatGPT.
 Review transport host settings, widget origin and privacy disclosures before deployment.
+
+The widget carries its own content security policy. It allows one script and one style, by hash.
+A host that adds scripts after that tag will find them blocked.
+The widget needs none of them. Check this in the live host.
 
 - [OpenAI app quickstart](https://developers.openai.com/plugins/build/app-quickstart)
 - [OpenAI MCP server guide](https://developers.openai.com/plugins/build/mcp-server)

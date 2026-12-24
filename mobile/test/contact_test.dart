@@ -37,6 +37,28 @@ void main() {
     expect(() => vCard(const Contact(name: '  '), {}), throwsFormatException);
   });
 
+  test('web links stay exact and unsafe links never export', () {
+    const good = 'https://mira.example.org/a,b;c?x=1';
+    expect(
+      vCard(const Contact(name: 'Mira', sites: [good]), {0}),
+      contains('URL:$good\r\n'),
+    );
+    for (final bad in [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      'https://user:pass@example.org',
+      'https://example.org/a b',
+      'https://example.org/\r\nNOTE:x',
+      'example.org',
+    ]) {
+      expect(webLink(bad), isFalse, reason: bad);
+      expect(
+        () => vCard(Contact(name: 'Mira', sites: [bad]), {0}),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('separate lines preserve order and remove duplicates', () {
     expect(lines(' a\r\nb\n a \n'), ['a', 'b']);
   });
@@ -66,6 +88,31 @@ void main() {
     expect(
       tester.getTopLeft(find.text(placesNotice)).dy,
       greaterThan(tester.getBottomLeft(find.text('Aoi Reed')).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the places notice wraps in full on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const Nodo());
+    final notice = find.text(placesNotice);
+    await tester.scrollUntilVisible(
+      find.text(makerLine),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final box = tester.getRect(notice);
+    expect(box.left, greaterThanOrEqualTo(0));
+    expect(box.right, lessThanOrEqualTo(320));
+    expect(box.height, greaterThan(14 * 5));
+    expect(tester.widget<Text>(notice).maxLines, isNull);
+    expect(
+      tester.getTopLeft(find.text(makerLine)).dy,
+      greaterThanOrEqualTo(box.bottom),
     );
     expect(tester.takeException(), isNull);
   });

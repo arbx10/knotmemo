@@ -38,6 +38,7 @@ Use the following fixture as sample.json in a private temporary directory.
 
 Compile [converter](scripts/contacts.rs) alongside [JSON module](scripts/contact_json.rs) from this skill directory.
 Use a fresh private work directory and adjust paths accordingly.
+Before any conversion, list the selected fields and every exclusion in your reply.
 
 ```sh
 rustc --edition=2021 -O scripts/contacts.rs -o nodo
@@ -47,11 +48,13 @@ rustc --edition=2021 -O scripts/contacts.rs -o nodo
 ```
 
 Check the exported record includes 0101 and omits 0102.
+A vCard stores Mobile as CELL. The CSV made from it shows CELL too. Say so in your reply.
 Avoid overwriting files. Review warnings and read back exports before delivery.
 Import phone columns as text. Report counts and unsupported fields.
+In your reply, say which exported card fields were printed or handwritten. Keep this out of the files.
 Keep within 4 MiB, 10,000 records and 64 methods per type.
 If conversion fails, diagnose it. Never bypass a rejected input through another converter.
-Remove intermediate files after delivery.
+After delivery, remove only the temporary files you made.
 
 ## Visual output
 

@@ -46,3 +46,14 @@ test('packaged engine is valid WASM and has local training data',async()=>{
  assert.equal(WebAssembly.validate(await load('tesseract-core-lstm.wasm')),true);
  assert.ok((await load('eng.traineddata')).length>1000000);
 });
+test('long pasted text cannot freeze the parser',()=>{
+ const start=performance.now();
+ for(const s of ['a'.repeat(4e5),'a.'.repeat(2e5)+'1','1 '.repeat(2e5)]) parseScan(s);
+ assert.ok(performance.now()-start<4000);
+});
+
+// A maxlength would cut a paste before parseScan could warn about it.
+test('the paste field lets the parser do the capping',async()=>{
+ const app=await readFile(new URL('../web/app.js',import.meta.url),'utf8');
+ assert.doesNotMatch(app.match(/<textarea[^>]*id="raw"[^>]*>/)[0],/maxlength/i);
+});

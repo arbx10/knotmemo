@@ -190,12 +190,23 @@ fn components(s: &str, structured: bool) -> Res<Vec<String>> {
     Ok(result)
 }
 
+// A quoted parameter may hold a colon. The property ends at the first one outside quotes.
+fn property(line: &str) -> Option<(&str, &str)> {
+    let mut quoted = false;
+    let end = line.find(|c| {
+        quoted ^= c == '"';
+        c == ':' && !quoted
+    })?;
+    Some((&line[..end], &line[end + 1..]))
+}
+
 fn parse_vcf(input: &str, warnings: &mut Warnings) -> Res<Vec<Card>> {
     let mut cards = Vec::new();
     let mut current: Option<Card> = None;
     let mut seen = BTreeSet::new();
     let unfolded = input
         .replace("\r\n", "\n")
+        .replace('\r', "\n")
         .replace("\n ", "")
         .replace("\n\t", "");
     for line in unfolded.lines().filter(|s| !s.is_empty()) {
@@ -218,7 +229,7 @@ fn parse_vcf(input: &str, warnings: &mut Warnings) -> Res<Vec<Card>> {
             continue;
         }
         let card = current.as_mut().ok_or("Missing BEGIN:VCARD")?;
-        let (head, raw) = line.split_once(':').ok_or("Invalid vCard line")?;
+        let (head, raw) = property(line).ok_or("Invalid vCard line")?;
         let mut params = head.split(';');
         let key = params
             .next()
@@ -240,9 +251,19 @@ fn parse_vcf(input: &str, warnings: &mut Warnings) -> Res<Vec<Card>> {
         }
         let mut label = String::new();
         for param in params {
+            // vCard 2.1 allows the encoding's bare name, with no ENCODING= before it.
+            if ["QUOTED-PRINTABLE", "BASE64"]
+                .iter()
+                .any(|v| param.eq_ignore_ascii_case(v))
+            {
+                return Err("Use plain UTF-8 vCard fields");
+            }
             if let Some((name, val)) = param.split_once('=') {
                 if name.eq_ignore_ascii_case("ENCODING")
-                    || (name.eq_ignore_ascii_case("CHARSET") && !val.eq_ignore_ascii_case("utf-8"))
+                    || (name.eq_ignore_ascii_case("CHARSET")
+                        && !["UTF-8", "US-ASCII"]
+                            .iter()
+                            .any(|v| val.trim_matches('"').eq_ignore_ascii_case(v)))
                 {
                     return Err("Use plain UTF-8 vCard fields");
                 }
@@ -541,6 +562,15 @@ fn cell(out: &mut String, raw: &str, phone: bool) -> Res<()> {
     {
         return Err("Possible spreadsheet formula. Review input or use VCF");
     }
+    // Some regions split CSV on semicolons, even inside quotes. Check each later part as a cell.
+    if raw.split(';').skip(1).any(|part| {
+        part.trim_start_matches(|c: char| {
+            c.is_whitespace() || matches!(c, '"' | '\u{feff}' | '\u{200b}')
+        })
+        .starts_with(['=', '-', '+', '@', '＝', '－', '＋', '＠'])
+    }) {
+        return Err("Possible spreadsheet formula after a semicolon. Review input or use VCF");
+    }
     out.push('"');
     for c in raw.chars() {
         if c == '"' {
@@ -745,6 +775,20 @@ mod tests {
     }
 
     #[test]
+    fn both_email_header_spellings_round_trip() {
+        for word in ["Email", "E-mail"] {
+            let src = format!(
+                "First Name,{0} 1 - Label,{0} 1 - Value\r\nMira,Work,mira@example.org\r\n",
+                word
+            );
+            let first = convert(&src, "csv", "csv").unwrap().0;
+            assert_eq!(convert(&first, "csv", "csv").unwrap().0, first);
+            let json = convert(&first, "csv", "json").unwrap().0;
+            assert!(json.contains(r#"{"label": "Work", "value": "mira@example.org"}"#));
+        }
+    }
+
+    #[test]
     fn reject_unsafe_or_ambiguous_fields() {
         for src in [
             r#"{"name":"=1+2"}"#,
@@ -756,11 +800,14 @@ mod tests {
             r#"{"name":"X","urls":["https://example.org.invalid.test/"]}"#,
             r#"{"name":"X","urls":["javascript:void(0)"]}"#,
             r#"{"name":"X","phones":[{"value":"0101","label":"=1+2"}]}"#,
+            r#"{"name":"X","org":"A;=1+2;B"}"#,
+            r#"{"name":"X","org":"A; \"=1+2&\""}"#,
             r#"{"name":"X","share":false}"#,
             "[]",
         ] {
             assert!(convert(src, "json", "csv").is_err());
         }
+        assert!(convert(r#"{"name":"X","org":"A; \"B\"; C-D"}"#, "json", "csv").is_ok());
         for src in [
             "First Name,First Name\nX,X",
             "First Name\nX,Y",
@@ -782,6 +829,43 @@ mod tests {
             assert!(convert(&input, "vcf", "json").is_err());
         }
         assert!(convert("BEGIN:VCARD\nVERSION:4.0\nFN:X", "vcf", "json").is_err());
+    }
+
+    #[test]
+    fn encoded_fields_are_refused_and_quoted_colons_kept() {
+        let read = |line: &str| {
+            let input = format!("BEGIN:VCARD\nVERSION:3.0\n{}\nEND:VCARD\n", line);
+            convert(&input, "vcf", "json").map(|out| out.0)
+        };
+        for line in [
+            "FN;QUOTED-PRINTABLE:=41=42",
+            "FN;BASE64:QUI=",
+            "FN;X=1;quoted-Printable:=41",
+            "FN;QUOTED-\r PRINTABLE:=41",
+            "FN;X=\"a:b\";BASE64:QUI=",
+            "FN;CHARSET=ISO-8859-1:Mira",
+        ] {
+            assert_eq!(read(line), Err("Use plain UTF-8 vCard fields"), "{}", line);
+        }
+        for line in [
+            "FN:Mira",
+            "FN;X=\"a:b\":Mira",
+            "FN;CHARSET=US-ASCII:Mira",
+            "FN;CHARSET=\"UTF-8\":Mira",
+        ] {
+            assert!(read(line).unwrap().contains("\"Mira\""), "{}", line);
+        }
+        assert!(read("FN;X=\"a:Mira").is_err());
+    }
+
+    #[test]
+    fn ten_thousand_records_read_back() {
+        let mut csv = String::from("First Name,Phone 1 - Value,E-mail 1 - Value\n");
+        for i in 0..10000 {
+            csv.push_str(&format!("P{i},0101,p{i}@example.org\n"));
+        }
+        let json = convert(&csv, "csv", "json").unwrap().0;
+        assert_eq!(convert(&json, "json", "vcf").unwrap().1, 10000);
     }
 
     #[test]

@@ -56,6 +56,9 @@ fn malformed_vcards_fail() {
         "BEGIN:VCARD\nVERSION:2.1\nFN:X\nEND:VCARD",
         "BEGIN:VCARD\nVERSION:4.0\nNOTE:x\nEND:VCARD",
         "BEGIN:VCARD\nVERSION:3.0\nFN;ENCODING=QUOTED-PRINTABLE:X\nEND:VCARD",
+        "BEGIN:VCARD\nVERSION:3.0\nFN;QUOTED-PRINTABLE:=41\nEND:VCARD",
+        "BEGIN:VCARD\nVERSION:3.0\nFN;CHARSET=ISO-8859-1:X\nEND:VCARD",
+        "BEGIN:VCARD\nVERSION:3.0\nTEL;CELL;base64:MQ==\nFN:X\nEND:VCARD",
         "BEGIN:VCARD\nBEGIN:VCARD\nVERSION:3.0\nFN:X\nEND:VCARD",
     ] {
         assert!(parse_vcards(src).is_err())
@@ -137,7 +140,14 @@ fn guard_property_and_formula_injection() {
     assert!(write_vcards(&[c.clone()], Version::V4).is_err());
     c.urls.clear();
     c.name = "   =1+1".into();
-    assert!(write_google_csv(&[c]).is_err());
+    assert!(write_google_csv(&[c.clone()]).is_err());
+    for name in ["A;=1+2;B", "A; \"=1+2&\"", "A;\u{ff1d}1+2"] {
+        c.name = name.into();
+        assert!(write_google_csv(&[c.clone()]).is_err(), "{name}");
+    }
+    c.name = "A; \"B\"; C-D".into();
+    c.phones = vec!["+1 202 555 0101;ext=12".into()];
+    assert!(write_google_csv(&[c]).is_ok());
 }
 #[test]
 fn cli_uses_stdio_without_leaking_notes() {
@@ -171,4 +181,99 @@ fn reject_embedded_url_credentials_and_limits() {
     c.phones = vec!["1".into(); 33];
     assert!(write_vcards(&[c], Version::V3).is_err());
     assert!(parse_google_csv(&"a".repeat(MAX_INPUT + 1)).is_err());
+}
+#[test]
+fn csv_reads_both_email_header_spellings() {
+    for word in ["Email", "E-mail"] {
+        let src =
+            format!("First Name,{word} 1 - Label,{word} 1 - Value\nMira,Work,m@example.org\n");
+        let cards = parse_google_csv(&src).unwrap();
+        assert_eq!(cards[0].emails, ["m@example.org"]);
+        let out = write_google_csv(&cards).unwrap();
+        assert!(parse_google_csv(&out).unwrap() == cards);
+    }
+}
+#[test]
+fn csv_guard_sees_through_invisible_characters() {
+    for name in ["\u{feff}=1+1", "\u{200b}=1+1", "\t@x", "＝1", "-1"] {
+        let c = Contact {
+            name: name.into(),
+            ..Default::default()
+        };
+        assert!(write_google_csv(&[c]).is_err());
+    }
+}
+#[test]
+fn csv_keeps_real_phones_bare() {
+    let mut c = Contact {
+        name: "Mira".into(),
+        phones: [
+            "+1 202 555 0100",
+            "+(1) 202-555-0100",
+            "+1 202 555 0100 ext. 5",
+            "+12025550100;ext=42",
+            "+1 202 555 0100 x7",
+            "+1 202 555 0100;ext=5",
+            "+1 202 555 0100 x5",
+        ]
+        .map(String::from)
+        .to_vec(),
+        ..Default::default()
+    };
+    let out = write_google_csv(&[c.clone()]).unwrap();
+    assert!(out.contains("\"+1 202 555 0100\""));
+    assert!(parse_google_csv(&out).unwrap() == [c.clone()]);
+    for bad in [
+        "+SUM(1)", "+1+1", "+1 cmd", "+", "+()", "+1 x", "+1 x5!A1", "+1-x5", "+1-ext5", "+(1)-x7",
+        "+0-ext 5", "=1",
+    ] {
+        c.phones = vec![bad.into()];
+        assert!(write_google_csv(&[c.clone()]).is_err(), "{bad}");
+    }
+}
+#[test]
+fn csv_reads_web_marks_and_grouped_values() {
+    let v = parse_google_csv(
+        "First Name,Phone 1 - Value\r\n'=1+1,+1 202 555 0100 ::: +1 202 555 0101\r\n",
+    )
+    .unwrap();
+    assert_eq!(v[0].name, "=1+1");
+    assert_eq!(v[0].phones, ["+1 202 555 0100", "+1 202 555 0101"]);
+    assert_eq!(
+        parse_google_csv("Name\n'Oumuamua").unwrap()[0].name,
+        "'Oumuamua"
+    );
+    // An honest apostrophe before a sign goes too. The CSV writer then refuses the name.
+    let v = parse_google_csv("First Name\n'-Dash").unwrap();
+    assert_eq!(v[0].name, "-Dash");
+    assert!(write_google_csv(&v).is_err());
+    assert!(write_vcards(&v, Version::V3).unwrap().contains("FN:-Dash"));
+}
+#[test]
+fn vcard_escapes_unicode_line_separators_and_reads_mailto() {
+    let c = Contact {
+        name: "Mira\u{2028}TEL:1\u{2029}URL:x".into(),
+        ..Default::default()
+    };
+    let out = write_vcards(&[c], Version::V3).unwrap();
+    assert!(!out.contains(['\u{2028}', '\u{2029}']));
+    let v = parse_vcards("BEGIN:VCARD\nVERSION:3.0\nFN:M\nEMAIL:mailto:m@example.org\nEND:VCARD");
+    assert_eq!(v.unwrap()[0].emails, ["m@example.org"]);
+}
+#[test]
+fn hostile_files_end_quickly() {
+    let big = 4_000_000;
+    for s in [
+        format!("First Name\n\"{}", "a".repeat(big)),
+        ",".repeat(big),
+        "First Name\na\0".into(),
+        format!("First Name\n{}", "\n".repeat(big)),
+    ] {
+        assert!(parse_google_csv(&s).is_err());
+    }
+    let folds = format!(
+        "BEGIN:VCARD\nVERSION:3.0\nFN:a{}\nEND:VCARD",
+        "\n b".repeat(1_000_000)
+    );
+    assert_eq!(parse_vcards(&folds).unwrap()[0].name.len(), 1_000_001);
 }

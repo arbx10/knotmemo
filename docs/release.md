@@ -17,7 +17,7 @@ Real contact processing, automatic phonebook sync, remote Ping, online accounts,
 ## Production gates
 
 1. Identify operator, processing roles, jurisdictions, user categories and vendors. Include nonmembers and business use.
-2. Obtain qualified India and US reviews for each feature. Add the UK, the EU and Singapore before any release there. Japan waits until 01 Apr 2027. Check applicable state and local regimes separately. Verify current commencement dates.
+2. Obtain qualified India and US reviews for each feature. Add the UK, the EU, Singapore and Canada before any release there. Japan waits until 01 Apr 2027. Check applicable state and local regimes separately. Verify current commencement dates.
 3. Inventory remote requests, logs, model processing, backups, exported copies and platform metadata. Validate statements on release binaries and hosting.
 4. Test on real Android and iOS devices using only fictional fixtures. Validate QR, OCR errors, accessibility, CSV interoperability, offline behaviour and contact permissions.
 5. Resolve dependencies, notices, signing, recovery, incident response, complaints and support. Keep hosted access private until the owner authorises release after review.
@@ -29,5 +29,6 @@ Real contact processing, automatic phonebook sync, remote Ping, online accounts,
 - [Japan PPC](https://www.ppc.go.jp/personalinfo/legal/), from 01 Apr 2027
 - [US FTC mobile guidance](https://www.ftc.gov/business-guidance/resources/marketing-your-mobile-app-get-it-right-start)
 - [California Attorney General](https://oag.ca.gov/privacy/ccpa)
+- [Canada PIPEDA](https://github.com/justicecanada/laws-lois-xml/blob/main/eng/acts/P-8.6.xml), the Justice Department's own XML copy
 
 No certification, legal approval or public marketplace submission is claimed.

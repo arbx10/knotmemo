@@ -63,7 +63,9 @@ const uniquePush = (list, item) => { if (item && !list.includes(item)) list.push
 export function parseScan(text) {
   const out = {name:'', company:'', title:'', phones:[], emails:[], urls:[], warnings:[]};
   const free = [];
-  const lines = String(text ?? '').normalize('NFC').split(/\r\n?|\n/).map(s=>s.trim()).filter(Boolean);
+  // A card never needs more. The cap stops long pasted text from freezing the page.
+  const lines = String(text ?? '').slice(0, 5000).normalize('NFC').split(/\r\n?|\n/).map(s=>s.trim()).filter(Boolean);
+  if (String(text ?? '').length > 5000) out.warnings.push('Only the first 5,000 characters were read.');
   const manualReview = lines.some(line=>uncertain.test(line));
   if (manualReview) out.warnings.push('Possible correction or obsolete detail. All phone numbers withheld. Confirm manually from the original.');
   for (const line of lines) {

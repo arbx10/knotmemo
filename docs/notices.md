@@ -22,7 +22,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+QR Code is a registered trade mark of DENSO WAVE INCORPORATED.
+The QR module came through the qrcode-terminal project.
+That project is under the Apache Licence 2.0.
+A copy of that licence is in web/ocr/LICENSE.
+
 Tesseract.js, core, English language data and bundled notices appear under web/ocr/. See ocr.md.
+Notices for the libraries inside the OCR engine are in web/ocr/THIRD-PARTY-NOTICES.txt.
+The same file covers the packages inside the OCR scripts.
+This software is based in part on the work of the Independent JPEG Group.
 
 Ubuntu fonts: Copyright 2011 Canonical Ltd., under the Ubuntu Font Licence 1.0.
 The web preview, the demo and the ChatGPT widget carry Canonical's unmodified files.

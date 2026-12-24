@@ -15,13 +15,22 @@ COLUMNS = {'prefix': 'Name Prefix', 'first': 'First Name', 'middle': 'Middle Nam
            'last': 'Last Name', 'suffix': 'Name Suffix', 'org': 'Organization Name',
            'title': 'Organization Title'}
 WARN = set()
+INPUT_LIMIT = 4 * 1024 * 1024
+FIELD_LIMIT = 16384
+# Refuse DEL and the Unicode line breaks. A field holding one could forge a property.
+BREAKS = '\x7f\x85\u2028\u2029'
+# Characters a spreadsheet reads as the start of a formula, narrow and full width.
+FORMULA = re.compile(r'[\s\ufeff\u200b]*[=+\-@\uff1d\uff0b\uff0d\uff20]')
+DIAL = re.compile(r'\+[ ().-]*[0-9][0-9 ().-]*')
 
 
 def text(s):
     if s is None:
         return ''
-    if not isinstance(s, str) or any(ord(c) < 32 for c in s):
+    if not isinstance(s, str) or any(ord(c) < 32 or c in BREAKS for c in s):
         raise ValueError('Expected a single line of text per field')
+    if len(s) > FIELD_LIMIT:
+        raise ValueError('Oversized contact field')
     return s.strip()
 
 
@@ -53,7 +62,8 @@ def clean(raw):
                 continue
             if field == 'urls':
                 u = urlsplit(value)
-                if u.scheme not in ('http','https') or not u.hostname or u.username is not None:
+                if (u.scheme not in ('http','https') or not u.hostname or u.username is not None
+                        or re.search(r'\s', value)):
                     WARN.add('Omitted unsupported URL')
                     continue
             c[field].append({'value': value, 'label': label})
@@ -65,13 +75,21 @@ def unescape(s):
 
 
 def split_parts(s):
-    return [unescape(x) for x in re.split(r'(?<!\\);', s)] if '\\\\;' not in s else [
-        unescape(x) for x in re.findall(r'((?:\\.|[^;\\])*)(?:;|$)', s)]
+    parts, start, i = [], 0, 0
+    while i < len(s):
+        if s[i] == '\\':
+            i += 1
+        elif s[i] == ';':
+            parts.append(unescape(s[start:i]))
+            start = i + 1
+        i += 1
+    return parts + [unescape(s[start:])]
 
 
 def parse_vcf(s):
     card = None
-    for line in re.sub(r'\r?\n[ \t]', '', s).splitlines():
+    # Split on real line ends only. splitlines() would also split inside a value.
+    for line in re.sub(r'\n[ \t]', '', re.sub(r'\r\n?', '\n', s)).split('\n'):
         if not line:
             continue
         if line.upper() == 'BEGIN:VCARD':
@@ -87,15 +105,21 @@ def parse_vcf(s):
             yield clean(card)
             card = None
             continue
-        head, sep, val = line.partition(':')
-        if not sep:
+        # A quoted parameter may hold a colon. The property ends at the first one outside quotes.
+        head = re.match(r'(?:[^":]|"[^"]*")*(?=:)', line)
+        if not head:
             raise ValueError('Invalid vCard line')
+        head, val = head[0], line[head.end() + 1:]
         key, *params = head.split(';')
         key = key.rsplit('.', 1)[-1].upper()
         if key not in ('N','FN','TITLE','ORG','TEL','EMAIL','URL','VERSION'):
             WARN.add('Omitted notes, media or unsupported vCard properties')
             continue
-        if any(p.upper().startswith('ENCODING=') for p in params):
+        # vCard 2.1 allows the encoding's bare name, with no ENCODING= before it.
+        if any(p.upper().startswith('ENCODING=') or p.upper() in ('QUOTED-PRINTABLE', 'BASE64') for p in params):
+            raise ValueError('Encoded contact properties require a UTF-8 export')
+        if any(p.upper().startswith('CHARSET=') and p[8:].strip('"').upper() not in ('UTF-8', 'US-ASCII')
+               for p in params):
             raise ValueError('Encoded contact properties require a UTF-8 export')
         if key == 'N':
             card.update(zip(NAMES, split_parts(val)))
@@ -205,9 +229,12 @@ def google_csv(cards):
                 row[f'{col} {i} - Label'] = item['label']
                 row[f'{col} {i} - Value'] = item['value']
         for key, value in row.items():
-            if value.startswith(('=', '+', '-', '@')) and not (key.startswith('Phone ') and
-                    key.endswith(' - Value') and re.fullmatch(r'\+[\d ().-]+', value)):
+            if FORMULA.match(value) and not (key.startswith('Phone ') and
+                    key.endswith(' - Value') and DIAL.fullmatch(value)):
                 raise ValueError('Potential spreadsheet formula. Review input or export VCF instead')
+            # Some regions split CSV on semicolons, even inside quotes. Check each later part as a cell.
+            if any(FORMULA.match(part.lstrip(' \t"\ufeff\u200b')) for part in value.split(';')[1:]):
+                raise ValueError('Potential spreadsheet formula after a semicolon. Review input or export VCF instead')
         writer.writerow(row)
     return out.getvalue()
 
@@ -219,7 +246,12 @@ def main():
     p.add_argument('source', type=Path)
     p.add_argument('destination', type=Path)
     args = p.parse_args()
-    s = args.source.read_text(encoding='utf-8-sig')
+    if args.source.stat().st_size > INPUT_LIMIT:
+        p.error('Input exceeds 4 MiB')
+    with args.source.open(encoding='utf-8-sig', newline='') as f:
+        s = f.read(INPUT_LIMIT + 1)
+    if '\0' in s:
+        p.error('Unexpected NUL')
     kind = args.source.suffix.lower()
     if kind == '.json':
         obj = json.loads(s)
@@ -244,5 +276,5 @@ def main():
 if __name__ == '__main__':
     try:
         main()
-    except (ValueError, OSError, csv.Error) as exc:
+    except (ValueError, OSError, RecursionError, csv.Error) as exc:
         sys.exit(str(exc))
