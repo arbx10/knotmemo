@@ -232,6 +232,9 @@ def google_csv(cards):
             if FORMULA.match(value) and not (key.startswith('Phone ') and
                     key.endswith(' - Value') and DIAL.fullmatch(value)):
                 raise ValueError('Potential spreadsheet formula. Review input or export VCF instead')
+            # Some regions split CSV on semicolons, even inside quotes. Check each later part as a cell.
+            if any(FORMULA.match(part.lstrip(' \t"\ufeff\u200b')) for part in value.split(';')[1:]):
+                raise ValueError('Potential spreadsheet formula after a semicolon. Review input or export VCF instead')
         writer.writerow(row)
     return out.getvalue()
 

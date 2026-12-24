@@ -44,6 +44,7 @@ node test_widget.mjs
 ```
 
 Both passed locally using Python 3.12.16, MCP 1.29.0 and Node 24.22.3.
+Both passed again on 24 Dec 2026 using Python 3.13.18, MCP 1.30.0 and Node 22.23.5.
 MCP tests cover real local HTTP discovery, resource retrieval and preset validation.
 The Node test runs the actual script against simulated DOM and host objects.
 It checks opt-in, exact CRLF bytes, exclusions and reset.

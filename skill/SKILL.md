@@ -54,7 +54,7 @@ Import phone columns as text. Report counts and unsupported fields.
 In your reply, say which exported card fields were printed or handwritten. Keep this out of the files.
 Keep within 4 MiB, 10,000 records and 64 methods per type.
 If conversion fails, diagnose it. Never bypass a rejected input through another converter.
-Remove intermediate files after delivery.
+After delivery, remove only the temporary files you made.
 
 ## Visual output
 

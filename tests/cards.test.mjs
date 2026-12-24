@@ -78,3 +78,7 @@ test('Neutralize formula prefixes and prevent injected vCard lines', () => {
   assert.equal(readCSV(csv)[0].name, '=1+1')
   assert.doesNotMatch(makeVCard({name:'Raj\nNOTE:Injected'}), /\nNOTE:/)
 })
+test('Refuse a formula hidden after a semicolon', () => {
+  for (const company of ['A;=1+2;B', 'A; "=1+2&"', 'A;＝1+2']) assert.throws(() => makeCSV([{name:'Mira', company}]), /semicolon/)
+  assert.match(makeCSV([{name:'Mira', company:'A; "B"; C-D', phones:['+1 202 555 0101;ext=12']}]), /C-D/)
+})

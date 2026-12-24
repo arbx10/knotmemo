@@ -38,6 +38,14 @@ fn cell(out: &mut String, s: &str, phone: bool) -> Result<()> {
     if risky(s) && !(phone && dial(s)) {
         return Err("possible spreadsheet formula, review field or use VCF");
     }
+    // Some regions split CSV on semicolons, even inside quotes. Check each later part as a cell.
+    if s.split(';').skip(1).any(|part| {
+        risky(part.trim_start_matches(|c: char| {
+            c.is_whitespace() || matches!(c, '"' | '\u{feff}' | '\u{200b}')
+        }))
+    }) {
+        return Err("possible spreadsheet formula after a semicolon, review field or use VCF");
+    }
     out.push('"');
     out.push_str(&s.replace('"', "\"\""));
     out.push('"');

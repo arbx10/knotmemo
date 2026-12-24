@@ -68,7 +68,8 @@ class ContactTest(unittest.TestCase):
     def test_formula_guard_and_phones(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d)
-            for name in ['=1', '+1', '-1', '@x', '\ufeff=1', '\u200b=1', '\uff1d1', '\uff0b1', '\uff20x']:
+            for name in ['=1', '+1', '-1', '@x', '\ufeff=1', '\u200b=1', '\uff1d1', '\uff0b1', '\uff20x',
+                         'A;=1+2;B', 'A; "=1+2&"', 'A;\uff1d1']:
                 (p/'in.json').write_text(json.dumps({'name': name}))
                 self.convert(p/'in.json', p/'out.csv', False)
             (p/'in.json').write_text(json.dumps({'name':'A','phones':['+1 202 555 0101','+(1) 202-555-0102']}))
