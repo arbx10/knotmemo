@@ -127,6 +127,9 @@ export function readVCards(text) {
 const risky = /^[\s\u200b\ufeff]*[=+@\-＝＋＠－]/u
 const dialString = /^\+[ ().-]*\d(?:[\d ().-]*|(?:[\d ().-]*[\d).])? *(?:;ext=|ext\.?|x|#)\s*\d{1,11})$/i
 function csvCell(value, phone) {
+  // Some regions split CSV on semicolons, even inside quotes. An apostrophe cannot guard such a part.
+  if (value.split(';').slice(1).some(part => risky.test(part.replace(/^[\s"\u200b\ufeff]+/u, ''))))
+    fail('A field could act as a spreadsheet formula after a semicolon. Edit it, or export VCF.')
   if (!(phone && dialString.test(value)) && risky.test(value)) value = "'" + value
   return '"' + value.replace(/"/g, '""') + '"'
 }

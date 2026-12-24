@@ -67,7 +67,8 @@ Ok::<(), &'static str>(())
   The web client adds that mark. An honest `'-Dash` therefore reads as `-Dash`.
 - Import CSV directly into Google Contacts. Set columns to text in a spreadsheet.
 - CSV files are UTF-8 with no byte order mark. Excel needs UTF-8 chosen on import.
-- The guard assumes comma separators. Never open an unknown contact file as semicolon text.
+- The guard checks each part after a comma or a semicolon, since many regions split CSV on semicolons.
+  It covers no other separator. Never open an unknown contact file with another one.
 - Reads `Email` and `E-mail` headers. Writes `Email`.
 - URLs receive scheme and credential checks only. No remote validation occurs.
 - This subset is unsuitable for lossless backups. Keep original files separately.

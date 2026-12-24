@@ -140,7 +140,14 @@ fn guard_property_and_formula_injection() {
     assert!(write_vcards(&[c.clone()], Version::V4).is_err());
     c.urls.clear();
     c.name = "   =1+1".into();
-    assert!(write_google_csv(&[c]).is_err());
+    assert!(write_google_csv(&[c.clone()]).is_err());
+    for name in ["A;=1+2;B", "A; \"=1+2&\"", "A;\u{ff1d}1+2"] {
+        c.name = name.into();
+        assert!(write_google_csv(&[c.clone()]).is_err(), "{name}");
+    }
+    c.name = "A; \"B\"; C-D".into();
+    c.phones = vec!["+1 202 555 0101;ext=12".into()];
+    assert!(write_google_csv(&[c]).is_ok());
 }
 #[test]
 fn cli_uses_stdio_without_leaking_notes() {

@@ -562,6 +562,15 @@ fn cell(out: &mut String, raw: &str, phone: bool) -> Res<()> {
     {
         return Err("Possible spreadsheet formula. Review input or use VCF");
     }
+    // Some regions split CSV on semicolons, even inside quotes. Check each later part as a cell.
+    if raw.split(';').skip(1).any(|part| {
+        part.trim_start_matches(|c: char| {
+            c.is_whitespace() || matches!(c, '"' | '\u{feff}' | '\u{200b}')
+        })
+        .starts_with(['=', '-', '+', '@', '＝', '－', '＋', '＠'])
+    }) {
+        return Err("Possible spreadsheet formula after a semicolon. Review input or use VCF");
+    }
     out.push('"');
     for c in raw.chars() {
         if c == '"' {
@@ -791,11 +800,14 @@ mod tests {
             r#"{"name":"X","urls":["https://example.org.invalid.test/"]}"#,
             r#"{"name":"X","urls":["javascript:void(0)"]}"#,
             r#"{"name":"X","phones":[{"value":"0101","label":"=1+2"}]}"#,
+            r#"{"name":"X","org":"A;=1+2;B"}"#,
+            r#"{"name":"X","org":"A; \"=1+2&\""}"#,
             r#"{"name":"X","share":false}"#,
             "[]",
         ] {
             assert!(convert(src, "json", "csv").is_err());
         }
+        assert!(convert(r#"{"name":"X","org":"A; \"B\"; C-D"}"#, "json", "csv").is_ok());
         for src in [
             "First Name,First Name\nX,X",
             "First Name\nX,Y",
@@ -844,6 +856,16 @@ mod tests {
             assert!(read(line).unwrap().contains("\"Mira\""), "{}", line);
         }
         assert!(read("FN;X=\"a:Mira").is_err());
+    }
+
+    #[test]
+    fn ten_thousand_records_read_back() {
+        let mut csv = String::from("First Name,Phone 1 - Value,E-mail 1 - Value\n");
+        for i in 0..10000 {
+            csv.push_str(&format!("P{i},0101,p{i}@example.org\n"));
+        }
+        let json = convert(&csv, "csv", "json").unwrap().0;
+        assert_eq!(convert(&json, "json", "vcf").unwrap().1, 10000);
     }
 
     #[test]
