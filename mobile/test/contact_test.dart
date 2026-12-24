@@ -92,6 +92,31 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the places notice wraps in full on a narrow phone', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(const Nodo());
+    final notice = find.text(placesNotice);
+    await tester.scrollUntilVisible(
+      find.text(makerLine),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    final box = tester.getRect(notice);
+    expect(box.left, greaterThanOrEqualTo(0));
+    expect(box.right, lessThanOrEqualTo(320));
+    expect(box.height, greaterThan(14 * 5));
+    expect(tester.widget<Text>(notice).maxLines, isNull);
+    expect(
+      tester.getTopLeft(find.text(makerLine)).dy,
+      greaterThanOrEqualTo(box.bottom),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('share review begins with no optional fields selected', (
     tester,
   ) async {

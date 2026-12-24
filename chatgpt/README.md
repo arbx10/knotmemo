@@ -1,6 +1,6 @@
 # NODO | ChatGPT widget alpha
 
-> Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.
+> Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.
 
 Review one fictional visiting card and export selected fields as vCard 3.0.
 The example simulates a handwritten replacement. It performs no actual OCR.

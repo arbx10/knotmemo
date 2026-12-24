@@ -2,13 +2,21 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 
-const PLACES='Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.';
+const PLACES='Made for India, the USA, the UK, the EU, Singapore and Canada only. We do not offer it for use in any other place. We do not offer it for use in Quebec. This notice does not change the MIT licence.';
 const MAKER='Made by Raj Basu. Free and open source, MIT licence.';
 
 test('each page shows the places notice and its maker once',async()=>{
  for(const page of ['web/index.html','demo/index.html','chatgpt/widget.html','mobile/lib/main.dart']){
   const html=(await readFile(new URL('../'+page,import.meta.url),'utf8')).replace(/<!--[\s\S]*?-->/g,'');
   for(const line of [PLACES,MAKER]) assert.equal(html.split(line).length-1,1,page+': '+line);
+ }
+});
+
+test('every notice names Canada and leaves out Quebec',async()=>{
+ for(const file of ['CREDITS.md','NOTICE.md','README.md','skill/CREDITS.md','web/index.html','demo/index.html','chatgpt/widget.html','mobile/lib/main.dart']){
+  const notice=(await text(file)).match(/Made for India.*?MIT licence\./g);
+  assert.ok(notice,file);
+  for(const line of notice)for(const part of [' Canada only.','We do not offer it for use in Quebec.'])assert.ok(line.includes(part),file+': '+part);
  }
 });
 
