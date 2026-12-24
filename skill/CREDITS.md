@@ -6,9 +6,7 @@ This project is free and open source, under the MIT licence.
 
 - Name: Raj Basu
 - Full name: Aparajit Basu
-- LinkedIn: <https://www.linkedin.com/in/rajbasu>
-- Email: <contactrajbasu@gmail.com>
-- Business phone: +91 99586 25568
+- Contact: DM Raj on LinkedIn: <https://www.linkedin.com/in/rajbasu>
 
 ## Places
 
