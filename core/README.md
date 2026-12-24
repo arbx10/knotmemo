@@ -60,6 +60,7 @@ Ok::<(), &'static str>(())
 - Expects UTF-8 text. Legacy vCard 2.1 and encoded text fields are unsupported.
 - vCard 4 exports telephone values as text, preserving original number formatting.
 - CSV rejects likely spreadsheet formulas, except conventional international dial strings.
+- It also rejects a formula after a semicolon, since many regions split CSV there.
 - Dial strings stay bare so contact apps import them cleanly. An extension may follow.
   The cost: a spreadsheet can show +91-98 as a sum, or drop leading zeros.
   Those characters cannot call a function or run a program.
