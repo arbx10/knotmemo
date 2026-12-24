@@ -52,11 +52,12 @@ Review signing configurations and review the included lockfile before releasing.
 - Dart implements a small vCard 3.0 exporter. Rust integration remains open.
   Importers may discard repeated titles. Oversized exchanges default to file export.
 - No OCR, permissions for real records, identity verification, CSV or cloud exchange here.
-- Dart 3.14.4 passed nine standalone contact and export checks.
+- Tests last ran on 24 Dec 2026, on Linux. They used Flutter 3.50.4 and Dart 3.14.4.
+  All ten standalone contact and export checks passed, web links included.
   Reproduce with `dart tool/smoke.dart` and `dart analyze lib/contact.dart tool/smoke.dart`.
-  Flutter 3.50.4 with Dart 3.14.4 resolved dependencies.
+  Dependencies resolved exactly as the lockfile lists them.
   Android and iOS wrapper generation passed in an isolated copy.
-  Flutter analysis passed without issues. All six tests passed, including three widget tests.
+  Flutter analysis found no issues. All seven tests passed, including three widget tests.
   Native builds, physical-device QR imports and system sharing remain unverified.
 
 ## References

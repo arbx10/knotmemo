@@ -98,7 +98,7 @@ export function readVCards(text) {
     const head = line.slice(0, colon)
     const key = head.split(';', 1)[0].split('.').pop().toUpperCase()
     if (!['N', 'FN', 'ORG', 'TITLE', 'TEL', 'EMAIL', 'URL'].includes(key)) continue
-    if (/;ENCODING=(?:QUOTED-PRINTABLE|BASE64|B)(?:;|$)|;CHARSET=(?!UTF-8|US-ASCII)/i.test(head))
+    if (/;(?:QUOTED-PRINTABLE|BASE64)(?:;|$)|;ENCODING=(?!"?[78]BIT"?(?:;|$))|;CHARSET=(?!"?(?:UTF-8|US-ASCII)"?(?:;|$))/i.test(head))
       fail('Re-export encoded contacts as UTF-8 vCard or Google CSV.')
     const raw = line.slice(colon + 1)
     if (raw.length > 8192) fail('Oversized vCard field.')
@@ -121,11 +121,13 @@ export function readVCards(text) {
   return cards
 }
 
-// Preserve international dial strings. Prefix potentially active spreadsheet cells.
-const risky = /^[=+@\-＝＋＠－]/u
+// Preserve international dial strings, with an optional extension, so Contacts can import them.
+// Prefix every other potentially active spreadsheet cell. core/src/csv.rs uses the same rules.
+// "+1-x5" would subtract cell X5. No sign or open bracket may touch the extension mark.
+const risky = /^[\s\u200b\ufeff]*[=+@\-＝＋＠－]/u
+const dialString = /^\+[ ().-]*\d(?:[\d ().-]*|(?:[\d ().-]*[\d).])? *(?:;ext=|ext\.?|x|#)\s*\d{1,11})$/i
 function csvCell(value, phone) {
-  const dial = phone && /^\+\d[\d ().-]*$/.test(value)
-  if (!dial && risky.test(value)) value = "'" + value
+  if (!(phone && dialString.test(value)) && risky.test(value)) value = "'" + value
   return '"' + value.replace(/"/g, '""') + '"'
 }
 export function makeCSV(inputs) {
@@ -184,7 +186,7 @@ export function readCSV(text) {
       if (value.startsWith("'") && risky.test(value.slice(1))) value = value.slice(1)
       if (match) {
         const group = match[1] === 'phone' ? 'phones' : match[1] === 'website' ? 'urls' : 'emails'
-        c[group].push(...value.split(/\s+:::\s+/))
+        c[group].push(...value.split(' ::: '))
       } else single.set(key, value)
     }
     const get = key => single.get(key)

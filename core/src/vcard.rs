@@ -7,7 +7,9 @@ pub enum Version {
 }
 
 fn text(s: &str) -> String {
+    // Some readers treat U+2028 and U+2029 as line ends. Escape them too.
     clean_lines(s)
+        .replace(['\u{2028}', '\u{2029}'], "\n")
         .replace('\\', "\\\\")
         .replace('\n', "\\n")
         .replace(';', "\\;")
@@ -192,10 +194,14 @@ fn consume(raw: &str, draft: &mut Option<Draft>, cards: &mut Vec<Contact>) -> Re
             d.version = true
         }
         "FN" | "N" | "ORG" | "TITLE" | "TEL" | "EMAIL" | "URL" | "NOTE" => {
-            if header
-                .split(';')
-                .any(|p| p.to_ascii_uppercase().starts_with("ENCODING="))
-            {
+            // vCard 2.1 allows the encoding's bare name, with no ENCODING= before it.
+            if header.split(';').any(|p| {
+                let p = p.to_ascii_uppercase();
+                p.starts_with("ENCODING=")
+                    || matches!(p.as_str(), "QUOTED-PRINTABLE" | "BASE64")
+                    || p.strip_prefix("CHARSET=")
+                        .is_some_and(|v| !matches!(v.trim_matches('"'), "UTF-8" | "US-ASCII"))
+            }) {
                 return Err("encoded text unsupported, supply UTF-8");
             }
             match prop.as_str() {
@@ -225,7 +231,17 @@ fn consume(raw: &str, draft: &mut Option<Draft>, cards: &mut Vec<Contact>) -> Re
                     };
                     push(&mut c.phones, untext(val))?
                 }
-                "EMAIL" => push(&mut c.emails, untext(value))?,
+                "EMAIL" => {
+                    let val = if value
+                        .get(..7)
+                        .is_some_and(|p| p.eq_ignore_ascii_case("mailto:"))
+                    {
+                        &value[7..]
+                    } else {
+                        value
+                    };
+                    push(&mut c.emails, untext(val))?
+                }
                 "URL" => push(&mut c.urls, value.to_owned())?,
                 "NOTE" => {
                     if !c.notes.is_empty() {

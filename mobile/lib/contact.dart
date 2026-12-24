@@ -53,9 +53,20 @@ List<String> lines(String text) => const LineSplitter()
     .toSet()
     .toList();
 
+/// True for a plain web address. Refuses script links, sign-in details and line breaks.
+bool webLink(String value) {
+  if (RegExp(r'[\s\\\x00-\x1f\x7f-\x9f\u2028\u2029]').hasMatch(value)) return false;
+  final uri = Uri.tryParse(value);
+  return uri != null &&
+      (uri.scheme == 'https' || uri.scheme == 'http') &&
+      uri.host.isNotEmpty &&
+      uri.userInfo.isEmpty;
+}
+
 String _escape(String s) => s
     .replaceAll('\\', '\\\\')
-    .replaceAll(RegExp(r'\r\n?|\n'), '\\n')
+    .replaceAll(RegExp(r'\r\n?|[\n\u2028\u2029]'), '\\n')
+    .replaceAll(RegExp(r'[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]'), ' ')
     .replaceAll(',', '\\,')
     .replaceAll(';', '\\;');
 
@@ -75,6 +86,13 @@ String _fold(String s) {
   return out.toString();
 }
 
+// A vCard link is a URI, not text. Escaping its commas would change the address.
+String _value(String key, String value) {
+  if (key != 'URL') return _escape(value);
+  if (!webLink(value)) throw const FormatException('Web link required');
+  return value;
+}
+
 String vCard(Contact contact, Set<int> selected) {
   final name = _escape(contact.name.trim());
   if (name.isEmpty) throw const FormatException('Name required');
@@ -85,7 +103,7 @@ String vCard(Contact contact, Set<int> selected) {
     'FN:$name',
     'N:;$name;;;',
     for (final (i, field) in available.indexed)
-      if (selected.contains(i)) '${field.key}:${_escape(field.value)}',
+      if (selected.contains(i)) '${field.key}:${_value(field.key, field.value)}',
     'END:VCARD',
   ];
   return '${data.map(_fold).join('\r\n')}\r\n';

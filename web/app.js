@@ -32,12 +32,12 @@ const fields={phones:['phone','Phone'],emails:['mail','Email'],urls:['globe','We
 function toast(s){$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3200)}
 function modal(title,html){
  $('modalTitle').textContent=title;$('content').innerHTML=html;$('error').textContent=''
- if(!$('modal').open)$('modal').showModal()
+ if(!$('modal').open)$('modal').showModal();else $('close').focus()
 }
 const close=()=>$('modal').close()
 $('close').onclick=close
 $('modal').onclose=()=>{$('content').replaceChildren()}
-function choose(c){selected=c;$('query').value='';document.body.classList.add('detail');render();window.scrollTo(0,0)}
+function choose(c){selected=c;$('query').value='';document.body.classList.add('detail');render();$('back').focus();window.scrollTo(0,0)}
 function list(){
  const q=$('query').value.toLowerCase().trim()
  const visible=contacts.filter(c=>[c.name,c.company,c.title,c.notes,...c.emails,...c.phones,...c.urls].join(' ').toLowerCase().includes(q)).sort((a,b)=>direction*a.name.localeCompare(b.name))
@@ -54,14 +54,14 @@ function render(){
  const vals=Object.keys(fields).flatMap(k=>c[k].map(value=>[...fields[k],value]))
  $('profile').innerHTML=`<button class="back ghost" id="back">${icon('back')}All contacts</button>
  <div class="card"><svg class="art" aria-hidden="true" viewBox="0 0 340 340" fill="none" stroke="#1a70ca" stroke-width="1.3" opacity=".8">${art}</svg>
- <div class="eyebrow">Contact card</div><div><h2>${esc(c.name)}</h2><p>${esc(c.title)}</p><p>${esc(c.company)}</p></div></div>
+ <div class="eyebrow">Contact card</div><div><h1>${esc(c.name)}</h1><p>${esc(c.title)}</p><p>${esc(c.company)}</p></div></div>
  <div class="toolbar"><button id="share" class="primary">${icon('qr')}Share card</button><button id="export">${icon('download')}Export</button><button id="edit">${icon('edit')}Edit</button><button class="ghost" id="remove" aria-label="Delete contact">${icon('trash')}</button></div>
  ${vals.map(([k,label,val])=>`<div class="field"><div class="cell"><span>${icon(k)}</span><div><small>${label}</small>${esc(val)}</div></div><button class="ghost copy" aria-label="Copy ${label.toLowerCase()}">${icon('copy')}</button></div>`).join('')}
  <div class="note"><div class="line">${icon('lock')}Private note</div>${esc(c.notes||'No notes yet.')}</div>`
- $('back').onclick=()=>document.body.classList.remove('detail')
+ $('back').onclick=()=>{document.body.classList.remove('detail');$('list').querySelector('.active').focus()}
  document.querySelectorAll('.copy').forEach((b,i)=>b.onclick=async()=>{try{await navigator.clipboard.writeText(vals[i][2]);toast('Copied')}catch{toast('Select the text to copy it manually.')}})
  $('share').onclick=()=>share(c);$('edit').onclick=()=>edit(c)
- $('remove').onclick=()=>{modal('Delete this contact?',`<p>Remove ${esc(c.name)} from this session?</p><button class="danger" id="confirm">Delete contact</button>`);$('confirm').onclick=()=>{contacts=contacts.filter(v=>v!==c);selected=contacts[0];close();render()}}
+ $('remove').onclick=()=>{modal('Delete this contact?',`<p>Remove ${esc(c.name)} from this session?</p><button class="danger" id="confirm">Delete contact</button>`);$('confirm').onclick=()=>{contacts=contacts.filter(v=>v!==c);selected=contacts[0];close();render();($('back')||$('add')).focus()}}
  $('export').onclick=()=>{modal('Export contacts',`<p>Files include all contact fields except private notes. Keep exported files private.</p><div class="stack"><button id="one">This contact · VCF</button><button id="all">All ${contacts.length} contacts · VCF</button><button id="csv">All ${contacts.length} contacts · Google CSV</button></div>`);$('one').onclick=()=>save(makeVCard(c),'contact.vcf');$('all').onclick=()=>save(contacts.map(makeVCard).join(''),'contacts.vcf');$('csv').onclick=()=>save(makeCSV(contacts),'contacts.csv')}
 }
 function save(data,name){
@@ -99,7 +99,7 @@ function share(c){
  }catch(err){$('error').textContent=err.message}}
 }
 $('import').onclick=()=>{
- modal('Import contacts','<p>Choose a fictional VCF or Google CSV under 5 MB. Imported notes are discarded.</p><input id="file" type="file" accept=".csv,.vcf"><div id="review"></div>')
+ modal('Import contacts','<p>Choose a fictional VCF or Google CSV under 5 MB. Imported notes are discarded.</p><input id="file" type="file" aria-label="Contact file" accept=".csv,.vcf"><div id="review"></div>')
  $('file').onchange=async e=>{const f=e.target.files[0],review=$('review');review.replaceChildren();$('error').textContent='';if(!f)return
  try{if(f.size>5e6)throw Error('File too large.');const s=await f.text();const items=/\.csv$/i.test(f.name)?readCSV(s):readVCards(s)
  if(!items.length)throw Error('No valid contacts.')
@@ -108,11 +108,11 @@ $('import').onclick=()=>{
  }catch(err){if($('review')===review)$('error').textContent=err.message}}
 }
 $('scan').onclick=()=>{
- modal('Scan a card',`<p>Use fictional English cards only. Recognition runs here. Check handwriting and strikeouts manually.</p><div class="stack"><button id="sample">Scan a sample card</button><input type="file" id="photo" accept="image/png,image/jpeg,image/webp"><textarea rows="5" id="raw" aria-label="Card text" placeholder="Or paste card text"></textarea><button id="parse" class="primary">Review fields</button><p role="status" id="reading"></p></div>`)
- const raw=$('raw'),read=async file=>{const status=$('reading');if(!file||!status)return
+ modal('Scan a card',`<p>Use fictional English cards only. Recognition runs here. Check handwriting and strikeouts manually.</p><div class="stack"><button id="sample">Scan a sample card</button><input type="file" id="photo" aria-label="Card photo" accept="image/png,image/jpeg,image/webp"><textarea rows="5" id="raw" aria-label="Card text" placeholder="Or paste card text"></textarea><button id="parse" class="primary">Review fields</button><p role="status" id="reading"></p></div>`)
+ const raw=$('raw'),read=async file=>{const status=$('reading'),from=document.activeElement;if(!file||!status)return
  status.textContent='Reading printed text locally…';$('error').textContent=''
  const controls=[$('sample'),$('photo'),$('parse'),raw];controls.forEach(el=>el.disabled=true)
- try{raw.value=await scanImage(file);status.textContent='Check the text, then review fields.'}catch(err){if($('raw')===raw)$('error').textContent=err.message;status.textContent=''}finally{controls.forEach(el=>el.disabled=false)}}
+ try{raw.value=await scanImage(file);status.textContent='Check the text, then review fields.'}catch(err){if($('raw')===raw)$('error').textContent=err.message;status.textContent=''}finally{controls.forEach(el=>el.disabled=false);if(document.activeElement===document.body)from.focus()}}
  $('photo').onchange=e=>read(e.target.files[0])
  $('sample').onclick=()=>{const canvas=document.createElement('canvas');canvas.width=900;canvas.height=410
  const ctx=canvas.getContext('2d');ctx.fillStyle='white';ctx.fillRect(0,0,900,410);ctx.fillStyle='black';ctx.font='40px Arial'

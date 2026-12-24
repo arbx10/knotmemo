@@ -32,10 +32,17 @@ void main() {
   check(data.replaceAll('\r\n ', '').contains('FN:$name'), 'UTF-8 round trip');
   check(!data.contains('\r\nNOTE:'), 'newline injection');
   check(lines(' a\r\nb\n a \n').join(',') == 'a,b', 'line splitting');
+  const link = 'https://mira.example.org/a,b;c';
+  check(
+    vCard(const Contact(name: 'Mira', sites: [link]), {0}).contains('URL:$link\r\n') &&
+        !webLink('javascript:alert(1)') &&
+        !webLink('https://user:pass@example.org'),
+    'web links',
+  );
   try {
     vCard(const Contact(name: ' '), {});
     throw StateError('empty name accepted');
   } on FormatException {
-    print('PASS: 9 standalone Dart contact and export checks');
+    print('PASS: 10 standalone Dart contact and export checks');
   }
 }

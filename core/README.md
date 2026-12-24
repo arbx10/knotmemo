@@ -9,7 +9,8 @@ The web client has its own JavaScript implementation.
 ## Build and test
 
 Run from the core directory with Rust and Cargo installed.
-The optional parity test needs Node.js and the neighbouring web directory.
+The optional parity test needs Node.js, Python 3 and rustc.
+It also needs the neighbouring web and skill directories.
 
 ```sh
 cargo test --locked --offline
@@ -59,7 +60,15 @@ Ok::<(), &'static str>(())
 - Expects UTF-8 text. Legacy vCard 2.1 and encoded text fields are unsupported.
 - vCard 4 exports telephone values as text, preserving original number formatting.
 - CSV rejects likely spreadsheet formulas, except conventional international dial strings.
-- Import CSV directly into Google Contacts. Spreadsheets may reinterpret leading zeros.
+- Dial strings stay bare so contact apps import them cleanly. An extension may follow.
+  The cost: a spreadsheet can show +91-98 as a sum, or drop leading zeros.
+  Those characters cannot call a function or run a program.
+- The CSV reader drops one leading apostrophe before a formula sign.
+  The web client adds that mark. An honest `'-Dash` therefore reads as `-Dash`.
+- Import CSV directly into Google Contacts. Set columns to text in a spreadsheet.
+- CSV files are UTF-8 with no byte order mark. Excel needs UTF-8 chosen on import.
+- The guard assumes comma separators. Never open an unknown contact file as semicolon text.
+- Reads `Email` and `E-mail` headers. Writes `Email`.
 - URLs receive scheme and credential checks only. No remote validation occurs.
 - This subset is unsuitable for lossless backups. Keep original files separately.
 

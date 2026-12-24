@@ -37,6 +37,28 @@ void main() {
     expect(() => vCard(const Contact(name: '  '), {}), throwsFormatException);
   });
 
+  test('web links stay exact and unsafe links never export', () {
+    const good = 'https://mira.example.org/a,b;c?x=1';
+    expect(
+      vCard(const Contact(name: 'Mira', sites: [good]), {0}),
+      contains('URL:$good\r\n'),
+    );
+    for (final bad in [
+      'javascript:alert(1)',
+      'data:text/html,x',
+      'https://user:pass@example.org',
+      'https://example.org/a b',
+      'https://example.org/\r\nNOTE:x',
+      'example.org',
+    ]) {
+      expect(webLink(bad), isFalse, reason: bad);
+      expect(
+        () => vCard(Contact(name: 'Mira', sites: [bad]), {0}),
+        throwsFormatException,
+      );
+    }
+  });
+
   test('separate lines preserve order and remove duplicates', () {
     expect(lines(' a\r\nb\n a \n'), ['a', 'b']);
   });

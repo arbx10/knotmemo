@@ -1,6 +1,9 @@
 """NODO offline fixture demonstrator, exposed through Streamable HTTP."""
+import base64
+import hashlib
 import json
 import os
+import re
 from pathlib import Path
 from typing import Literal
 
@@ -21,14 +24,23 @@ SERVER = FastMCP(
     stateless_http=True, json_response=True, log_level="WARNING",
 )
 
+def policy(html: str) -> str:
+    """Allow only this page's own script and style, by hash. No network at all."""
+    def digest(tag: str) -> str:
+        body, = re.findall(rf"<{tag}>([\s\S]+?)</{tag}>", html)
+        return "'sha256-" + base64.b64encode(hashlib.sha256(body.encode()).digest()).decode() + "'"
+    return (f"default-src 'none'; script-src {digest('script')}; style-src {digest('style')}; "
+            "font-src data:; base-uri 'none'; form-action 'none'")
+
 @SERVER.resource(URI, name="NODO fictional contact", mime_type=MIME,
                  meta={"ui": {"prefersBorder": True, "csp": {
                      "connectDomains": [], "resourceDomains": []}}})
 def widget() -> str:
     """Render the bundled example. No user-supplied strings enter HTML."""
-    return (HERE / "widget.html").read_text(encoding="utf-8").replace(
+    html = (HERE / "widget.html").read_text(encoding="utf-8").replace(
         "__NODO_EXAMPLE__", json.dumps(CARD).replace("<", r"\u003c")
     )
+    return html.replace("__NODO_CSP__", policy(html))
 
 @SERVER.tool(
     title="Review a fictional NODO card",

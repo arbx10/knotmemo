@@ -397,10 +397,9 @@ class _EditorState extends State<Editor> {
                       }
                       if (i == 4 &&
                           lines(s ?? '').any((v) {
-                            final uri = Uri.tryParse(v);
-                            return uri == null ||
-                                uri.scheme != 'https' ||
-                                uri.userInfo.isNotEmpty ||
+                            if (!webLink(v)) return true;
+                            final uri = Uri.parse(v);
+                            return uri.scheme != 'https' ||
                                 !RegExp(r'(^|\.)example\.(org|com|net)$')
                                     .hasMatch(uri.host);
                           }))

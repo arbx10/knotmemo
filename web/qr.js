@@ -808,6 +808,7 @@ modules["./index"] = function(module,require){
 //---------------------------------------------------------------------
 // Modified to work in node for this project (and some refactoring)
 //---------------------------------------------------------------------
+// Changed here: a wrapper supplies UTF-8 bytes and a browser module interface.
 
 var QR8bitByte = require('./QR8bitByte');
 var QRUtil = require('./QRUtil');

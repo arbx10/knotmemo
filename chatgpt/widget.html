@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="__NODO_CSP__">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NODO | Review sample</title>
 <style>/* Forever Design System (FDS) | Web foundation */
@@ -182,6 +183,7 @@ footer{justify-content:start;gap:8px}
 button:hover{border-color:var(--rule)}
 #download{background:var(--rule);border-color:var(--rule);color:white;margin-left:auto}
 #download:hover{background:var(--band)}
+.legal{margin-top:6px}
 #status{margin-top:14px}
 :focus-visible{outline:3px solid var(--rule);outline-offset:3px}
 @media(max-width:500px){main{padding:16px}.id{gap:12px}.initials{width:46px;font-size:18px}#download{width:100%}button{flex:1 0 auto;padding-inline:8px}}
@@ -198,8 +200,8 @@ button:hover{border-color:var(--rule)}
 <small>Name always included. Notes and crossed-out numbers stay private.</small>
 <details><summary>Review vCard text</summary><pre id="vcf" tabindex="0"></pre></details>
 <footer><button id="minimal">Name only</button><button id="workPreset">Work details</button><button id="download">Download .vcf</button></footer>
-<p style="margin-top:8px"><small>Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.</small></p>
-<p style="margin-top:4px"><small>Made by Raj Basu. Free and open source, MIT licence.</small></p>
+<p class="legal"><small>Made for India, the USA, the UK, the EU and Singapore only. We do not offer it for use in any other place. This notice does not change the MIT licence.</small></p>
+<p class="legal"><small>Made by Raj Basu. Free and open source, MIT licence.</small></p>
 <p id="status" role="status"></p>
 </main>
 <script>
