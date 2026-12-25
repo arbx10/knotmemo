@@ -95,6 +95,10 @@ export function parseScan(text) {
       }
       for (const m of remainder.matchAll(/(?:\+\s*)?\(?\d[\d ().\-\u00a0]{4,}\d/g)) {
         const n = m[0].trim(), digits = n.replace(/\D/g,'');
+        // A Canadian unit and street number, or a US ZIP+4 after its state, is not a phone.
+        const before = remainder.slice(0, m.index), after = remainder.slice(m.index + m[0].length);
+        if (/^\d{5}-\d{4}$/.test(n) && /\b[A-Z]{2}\s*$/.test(before)) continue;
+        if (/^\d{1,5} ?- ?\d{1,5}$/.test(n) && /^\s*\p{L}.*\b(?:st|ave|avenue|rd|road|blvd|boulevard|dr|drive|way|lane|ln|cres|crescent|court|ct|hwy|highway|pl|place|sq|square|pkwy|parkway|terrace|trail)\b/iu.test(after)) continue;
         if (digits.length < 7 || digits.length > 15) {
           uniquePush(out.warnings,'Check incomplete or joined phone numbers.'); continue;
         }

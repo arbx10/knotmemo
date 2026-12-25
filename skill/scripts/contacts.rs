@@ -5,7 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fs::{File, OpenOptions};
-use std::io::{Read, Write};
+use std::io::{self, Read, Write};
 use std::path::Path;
 
 mod contact_json;
@@ -657,6 +657,9 @@ fn convert(input: &str, src: &str, dest: &str) -> Res<(String, usize, Warnings)>
     if out.len() > OUTPUT_LIMIT {
         return Err("Output exceeds 16 MiB");
     }
+    if out.len() > INPUT_LIMIT {
+        warnings.insert("Output exceeds 4 MiB, so this tool cannot read it back. Split the contacts to avoid that");
+    }
     Ok((out, cards.len(), warnings))
 }
 
@@ -684,14 +687,24 @@ fn save(dest: &Path, bytes: &[u8]) -> Res<()> {
         .map_err(|_| "Write failed. Remove partial output before retrying")
 }
 
+// The output file is already safe by now. So a closed or full stdout must not look like a failed run.
+fn say(out: &mut impl Write, text: &str) {
+    if let Err(e) = writeln!(out, "{text}").and_then(|_| out.flush()) {
+        if e.kind() != io::ErrorKind::BrokenPipe {
+            let _ = writeln!(io::stderr(), "Cannot print to standard output: {e}");
+        }
+    }
+}
+
 fn run(args: &[std::ffi::OsString]) -> Res<()> {
     if args.len() == 1 && args[0] == "--help" {
-        println!("Usage: nodo --fictional-only INPUT OUTPUT");
-        println!("Use synthetic UTF-8 .json, .csv or .vcf files only.");
-        println!(
-            "Use example.org, example.net, example.com and synthetic +1 202 555 01xx numbers."
+        say(
+            &mut io::stdout(),
+            "Usage: nodo --fictional-only INPUT OUTPUT\n\
+             Use synthetic UTF-8 .json, .csv or .vcf files only.\n\
+             Use example.org, example.net, example.com and synthetic +1 202 555 01xx numbers.\n\
+             Review free text manually. New output file required.",
         );
-        println!("Review free text manually. New output file required.");
         return Ok(());
     }
     if args.len() != 3 || args[0] != "--fictional-only" {
@@ -709,9 +722,12 @@ fn run(args: &[std::ffi::OsString]) -> Res<()> {
         .map_err(|_| "Cannot read input as UTF-8 within size limit")?;
     let (out, count, warnings) = convert(&input, &extension(src), &extension(dest))?;
     save(dest, out.as_bytes())?;
-    println!("{} fictional contact(s) written", count);
+    say(
+        &mut io::stdout(),
+        &format!("{count} fictional contact(s) written"),
+    );
     for warning in warnings {
-        eprintln!("{}", warning);
+        let _ = writeln!(io::stderr(), "{warning}");
     }
     Ok(())
 }
@@ -866,6 +882,39 @@ mod tests {
         }
         let json = convert(&csv, "csv", "json").unwrap().0;
         assert_eq!(convert(&json, "json", "vcf").unwrap().1, 10000);
+    }
+
+    #[test]
+    fn output_too_large_to_read_back_warns() {
+        let warns = |rows: usize| {
+            let mut csv = String::from("First Name,Last Name,Phone 1 - Value,E-mail 1 - Value\n");
+            let last = "x".repeat(200);
+            for i in 0..rows {
+                csv.push_str(&format!("P{i},{last},0101,p{i}@example.org\n"));
+            }
+            let (json, _, warnings) = convert(&csv, "csv", "json").unwrap();
+            let large = json.len() > INPUT_LIMIT;
+            assert_eq!(convert(&json, "json", "vcf").is_err(), large);
+            assert_eq!(warnings.iter().any(|w| w.contains("read it back")), large);
+            large
+        };
+        assert!(warns(10000));
+        assert!(!warns(10));
+    }
+
+    #[test]
+    fn a_closed_or_full_stdout_never_panics() {
+        struct Shut(io::ErrorKind);
+        impl Write for Shut {
+            fn write(&mut self, _: &[u8]) -> io::Result<usize> {
+                Err(self.0.into())
+            }
+            fn flush(&mut self) -> io::Result<()> {
+                Ok(())
+            }
+        }
+        say(&mut Shut(io::ErrorKind::BrokenPipe), "x");
+        say(&mut Shut(io::ErrorKind::Other), "x");
     }
 
     #[test]

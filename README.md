@@ -18,7 +18,7 @@ Open http://127.0.0.1:8080/ on the same computer.
 
 1. Choose **Scan card** and **Scan a sample card**.
 2. Review the recognised name, company, email and phone.
-3. Confirm the fields, then save. Search for Iris.
+3. Confirm the fields, then save. Choose **All contacts**, search for Iris and open the card.
 4. Choose **Share card**, tick only email, then show the QR.
 5. Download the VCF. Inspect the text to confirm exclusions.
 

@@ -46,6 +46,11 @@ test('packaged engine is valid WASM and has local training data',async()=>{
  assert.equal(WebAssembly.validate(await load('tesseract-core-lstm.wasm')),true);
  assert.ok((await load('eng.traineddata')).length>1000000);
 });
+test('a street number or ZIP+4 is not a phone, and real numbers stay',()=>{
+ const phones=s=>parseScan('Mira Bose\n'+s).phones;
+ for(const s of ['1200 - 100 King St W, Toronto ON M5H 1A1','200-1055 W Hastings St, Vancouver BC','San Francisco, CA 94105-1234']) assert.deepEqual(phones(s),[],s);
+ for(const s of ['(416) 555-0142','98765-43210 Mob','6123-4567 HP','1234-5678 HQ']) assert.equal(phones(s).length,1,s);
+});
 test('long pasted text cannot freeze the parser',()=>{
  const start=performance.now();
  for(const s of ['a'.repeat(4e5),'a.'.repeat(2e5)+'1','1 '.repeat(2e5)]) parseScan(s);
