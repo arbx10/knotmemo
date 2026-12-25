@@ -6,18 +6,18 @@ use std::io::{self, Read, Write};
 use std::process::ExitCode;
 
 const USAGE: &str = "usage: nodo-core <vcf|csv> <vcf3|vcf4|csv> < input > output";
-fn run() -> Result<(), &'static str> {
+fn run() -> Result<(), String> {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
     let [from, to] = args.as_slice() else {
-        return Err(USAGE);
+        return Err(USAGE.into());
     };
     let parse = match from.to_str() {
         Some("vcf") => parse_vcards,
         Some("csv") => parse_google_csv,
-        _ => return Err(USAGE),
+        _ => return Err(USAGE.into()),
     };
     let Some(format @ ("vcf3" | "vcf4" | "csv")) = to.to_str() else {
-        return Err(USAGE);
+        return Err(USAGE.into());
     };
     let mut bytes = Vec::new();
     io::stdin()
@@ -25,7 +25,7 @@ fn run() -> Result<(), &'static str> {
         .read_to_end(&mut bytes)
         .map_err(|_| "input read failed")?;
     if bytes.len() > MAX_INPUT {
-        return Err("input exceeds 5 MB");
+        return Err("input exceeds 5 MB".into());
     }
     let cards = parse(std::str::from_utf8(&bytes).map_err(|_| "input must be UTF-8")?)?;
     let output = match format {
@@ -36,7 +36,7 @@ fn run() -> Result<(), &'static str> {
     io::stdout()
         .lock()
         .write_all(output.as_bytes())
-        .map_err(|_| "output write failed")
+        .map_err(|_| "output write failed".into())
 }
 fn main() -> ExitCode {
     match run() {

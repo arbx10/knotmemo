@@ -1,4 +1,7 @@
-use super::{clean_lines, input, validate_all, Contact, Result, MAX_CONTACTS, MAX_VALUES};
+use super::{
+    clean_lines, input, locate, marked_private, validate_all, Contact, Result, MAX_CONTACTS,
+    MAX_VALUES, PRIVATE,
+};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub enum Version {
@@ -252,33 +255,34 @@ fn consume(raw: &str, draft: &mut Option<Draft>, cards: &mut Vec<Contact>) -> Re
                 _ => {}
             }
         }
+        _ if marked_private(&prop, value) => return Err(PRIVATE),
         _ => {} // Never retain photos, unknown extension fields or binary attachments.
     }
     Ok(())
 }
 
-pub fn parse_vcards(s: &str) -> Result<Vec<Contact>> {
+pub fn parse_vcards(s: &str) -> std::result::Result<Vec<Contact>, String> {
     let mut cards = Vec::new();
     let mut draft = None;
     let mut logical = String::new();
     for physical in clean_lines(input(s)?).split('\n') {
         if let Some(tail) = physical.strip_prefix([' ', '\t']) {
             if logical.is_empty() {
-                return Err("orphan vCard continuation");
+                return Err("orphan vCard continuation".into());
             }
             logical.push_str(tail);
         } else {
-            consume(&logical, &mut draft, &mut cards)?;
+            consume(&logical, &mut draft, &mut cards).map_err(|e| locate(e, cards.len()))?;
             logical.clear();
             logical.push_str(physical);
         }
     }
-    consume(&logical, &mut draft, &mut cards)?;
+    consume(&logical, &mut draft, &mut cards).map_err(|e| locate(e, cards.len()))?;
     if draft.is_some() {
-        return Err("unterminated vCard");
+        return Err("unterminated vCard".into());
     }
     if cards.is_empty() {
-        return Err("no vCards");
+        return Err("no vCards".into());
     }
     Ok(cards)
 }

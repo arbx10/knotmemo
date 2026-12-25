@@ -16,7 +16,10 @@ const contact = {
 }
 for (const [from, to, input, expected] of [
   ['csv', 'vcf3', makeCSV([contact]), makeVCard(contact)],
-  ['vcf', 'csv', makeVCard(contact), makeCSV([contact])]
+  ['vcf', 'csv', makeVCard(contact), makeCSV([contact])],
+  // Line breaks and tabs become one space. The web vCard writer drops them, so add them by hand.
+  ['vcf', 'csv', makeVCard(contact).replace('TITLE:Founder', 'TITLE:CEO\\n\t- Founder'),
+    makeCSV([{ ...contact, title: 'CEO\n\t- Founder' }])]
 ]) {
   const actual = execFileSync('target/release/nodo-core', [from, to], { input, encoding: 'utf8' })
   assert.equal(actual, expected)

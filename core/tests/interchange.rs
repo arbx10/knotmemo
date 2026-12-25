@@ -75,6 +75,7 @@ fn csv_round_trip_ragged_contacts() {
     assert!(out.contains("Email 2 - Value,Website 1 - Value"));
     assert!(!out.contains("CONFIDENTIAL"));
     a.notes.clear();
+    a.title = "CEO Founder".into(); // CSV export turns the line break into a space.
     assert!(parse_google_csv(&out).unwrap() == [a, b]);
 }
 #[test]
@@ -148,6 +149,100 @@ fn guard_property_and_formula_injection() {
     c.name = "A; \"B\"; C-D".into();
     c.phones = vec!["+1 202 555 0101;ext=12".into()];
     assert!(write_google_csv(&[c]).is_ok());
+}
+#[test]
+fn csv_cells_hold_no_line_break_or_tab() {
+    for mark in ["\n", "\r", "\r\n", "\t", "\n\t\n", "\u{2028}", "\u{2029}"] {
+        let mut c = sample();
+        for text in ["=1+2", "@SUM(1)", "- Founder"] {
+            c.title = format!("A{mark}{text}");
+            let out = write_google_csv(&[c.clone()]).unwrap();
+            assert!(out.contains(&format!(",\"A {text}\",")), "{mark:?}{text}");
+            // Only the two row ends may break a line.
+            assert_eq!(out.matches(['\n', '\r', '\u{2028}', '\u{2029}']).count(), 4);
+            assert!(!out.contains('\t'));
+            for bad in [format!("{mark}{text}"), format!("A;{mark}{text}")] {
+                c.title = bad;
+                assert!(write_google_csv(&[c.clone()]).is_err(), "{:?}", c.title);
+            }
+        }
+    }
+}
+#[test]
+fn headers_cannot_hide_a_privacy_mark() {
+    for head in [
+        "\u{feff}\u{feff}Share,Name",
+        "\u{feff}\u{feff}\u{feff}Share,Name",
+        "\"\"\"Share\"\"\",Name",
+        "Share\",Name",
+    ] {
+        assert!(parse_google_csv(&format!("{head}\nfalse,A\n")).is_err());
+    }
+    let src = "\u{feff}\u{feff}BEGIN:VCARD\nVERSION:3.0\nFN:A\nEND:VCARD";
+    assert_eq!(parse_vcards(src).unwrap().len(), 1);
+}
+#[test]
+fn contacts_marked_private_are_refused() {
+    let vcard = |mark: &str| {
+        let ok = "BEGIN:VCARD\nVERSION:3.0\nFN:A\nEND:VCARD";
+        parse_vcards(&format!(
+            "{ok}\nBEGIN:VCARD\nVERSION:3.0\nFN:B\n{mark}\nEND:VCARD"
+        ))
+    };
+    for mark in [
+        "CLASS:PRIVATE",
+        "item1.class:confidential",
+        "CLASS:",
+        "X-SHARE:false",
+        "X-PRIVATE:true",
+        "X-STATUS:previous",
+        // No standard defines this value, and both skill converters refuse it.
+        "CLASS:Default",
+    ] {
+        let error = vcard(mark).err().unwrap();
+        assert!(error.starts_with("contact 2 is marked private"), "{mark}");
+    }
+    for mark in [
+        "CLASS:Public",
+        "X-SHARE:TRUE",
+        "X-SHARE:on",
+        "X-PRIVATE:false",
+        "X-STATUS:Current",
+        "X-STATUS:",
+    ] {
+        assert!(vcard(mark).unwrap().len() == 2, "{mark}");
+    }
+    let csv = |head: &str, v: &str| parse_google_csv(&format!("Name,{head}\nA,\nB,{v}\n"));
+    for (head, v) in [
+        ("Share", "false"),
+        (" SHARE ", "No"),
+        ("Share", "?"),
+        ("Phone 1 - Share", "false"),
+        ("Private", "yes"),
+        ("Privacy", "private"),
+        ("Status", "previous"),
+        ("Phone 1 - Status", "old"),
+        ("Share", "Off"),
+        ("Private", "Y"),
+    ] {
+        let error = csv(head, v).err().unwrap();
+        assert!(
+            error.starts_with("contact 2 is marked private"),
+            "{head}={v}"
+        );
+    }
+    for (head, v) in [
+        ("Share", "TRUE"),
+        ("Share", "Y"),
+        ("Share", "on"),
+        ("Private", "false"),
+        ("Private", "n"),
+        ("Private", "Off"),
+        ("Status", "Current"),
+        ("Privacy", "Public"),
+    ] {
+        assert!(csv(head, v).unwrap().len() == 2, "{head}={v}");
+    }
 }
 #[test]
 fn cli_uses_stdio_without_leaking_notes() {

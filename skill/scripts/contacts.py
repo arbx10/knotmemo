@@ -6,8 +6,8 @@ import io
 import json
 import re
 import sys
+from itertools import islice
 from pathlib import Path
-from urllib.parse import urlsplit
 
 FIELDS = {'phones': ('TEL', 'Phone'), 'emails': ('EMAIL', 'Email'), 'urls': ('URL', 'Website')}
 NAMES = ['last', 'first', 'middle', 'prefix', 'suffix']
@@ -17,6 +17,9 @@ COLUMNS = {'prefix': 'Name Prefix', 'first': 'First Name', 'middle': 'Middle Nam
 WARN = set()
 INPUT_LIMIT = 4 * 1024 * 1024
 FIELD_LIMIT = 16384
+MAX_CONTACTS = 10000
+MAX_METHODS = 64
+MAX_COLUMNS = 512
 # Refuse DEL and the Unicode line breaks. A field holding one could forge a property.
 BREAKS = '\x7f\x85\u2028\u2029'
 # Characters a spreadsheet reads as the start of a formula, narrow and full width.
@@ -32,6 +35,28 @@ def text(s):
     if len(s) > FIELD_LIMIT:
         raise ValueError('Oversized contact field')
     return s.strip()
+
+
+def allowed(fields):
+    """Match allowed() in contact_json.rs. Null, mistyped and mis-cased flags deny export."""
+    if any(k.strip().lower() in ('share', 'status', 'private') for k in set(fields) - {'share', 'status'}):
+        return False
+    return fields.get('share', True) is True and fields.get('status', 'current') == 'current'
+
+
+def fictional(field, value):
+    """Match valid_method() in contacts.rs. These narrow rules cannot prove synthetic origin."""
+    if field == 'phones':
+        digits = re.sub(r'[ ().-]', '', value.removeprefix('+'))
+        return bool(re.fullmatch(r'01[0-9]{2}|(?:1?[0-9]{3})?55501[0-9]{2}', digits))
+    if field == 'emails':
+        local, _, domain = value.partition('@')
+    else:
+        local, _, rest = value.partition('://')
+        domain = re.split('[/?#]', rest)[0]
+        if local.lower() not in ('http', 'https') or '\\' in rest:
+            return False
+    return bool(local) and domain.lower() in ('example.org', 'example.net', 'example.com') and not re.search(r'\s', value)
 
 
 def clean(raw):
@@ -54,20 +79,34 @@ def clean(raw):
                 item = {'value': item}
             if not isinstance(item, dict):
                 raise ValueError('Expected a string or labelled contact method')
-            if item.get('status', 'current') != 'current' or item.get('share', True) is not True:
+            if not allowed(item):
                 WARN.add('Excluded historical, uncertain or private contact methods')
                 continue
             value, label = text(item.get('value')), text(item.get('label'))
             if not value:
                 continue
-            if field == 'urls':
-                u = urlsplit(value)
-                if (u.scheme not in ('http','https') or not u.hostname or u.username is not None
-                        or re.search(r'\s', value)):
-                    WARN.add('Omitted unsupported URL')
-                    continue
+            if not fictional(field, value):
+                raise ValueError('Use only example.org, example.net, example.com and fictional 555-01xx numbers')
+            if len(c[field]) >= MAX_METHODS:
+                raise ValueError(f'Maximum {MAX_METHODS} entries per method type')
             c[field].append({'value': value, 'label': label})
     return c
+
+
+def unique(pairs):
+    fields = dict(pairs)
+    if len(fields) != len(pairs):
+        raise ValueError('Duplicate JSON key')
+    return fields
+
+
+def parse_json(s):
+    obj = json.loads(s, object_pairs_hook=unique)
+    for raw in obj if isinstance(obj, list) else [obj]:
+        if isinstance(raw, dict) and not allowed(raw):
+            WARN.add('Excluded historical, uncertain or private contacts')
+            continue
+        yield clean(raw)
 
 
 def unescape(s):
@@ -112,6 +151,8 @@ def parse_vcf(s):
         head, val = head[0], line[head.end() + 1:]
         key, *params = head.split(';')
         key = key.rsplit('.', 1)[-1].upper()
+        if (key == 'CLASS' and val.lower() != 'public') or key in ('X-PRIVATE', 'X-SHARE', 'X-STATUS'):
+            raise ValueError('Excluded non-public vCard. Review fixture before conversion')
         if key not in ('N','FN','TITLE','ORG','TEL','EMAIL','URL','VERSION'):
             WARN.add('Omitted notes, media or unsupported vCard properties')
             continue
@@ -147,8 +188,16 @@ def parse_vcf(s):
 
 def parse_csv(s):
     reader = csv.DictReader(io.StringIO(s, newline=''), strict=True)
-    if len(set(reader.fieldnames or [])) != len(reader.fieldnames or []):
+    headers = reader.fieldnames or []
+    if len(headers) > MAX_COLUMNS:
+        raise ValueError('Too many CSV columns')
+    # A stray quote stays in the name, so the name would match no rule below.
+    if any('"' in h for h in headers):
+        raise ValueError('Unexpected CSV quote')
+    if len(set(headers)) != len(headers):
         raise ValueError('Duplicate CSV headers')
+    if any(h.rsplit(' - ', 1)[-1].strip().lower() in ('share', 'status', 'private', 'privacy') for h in headers):
+        raise ValueError('Use reviewed JSON for records with sharing controls')
     for row in reader:
         if None in row:
             raise ValueError('Unexpected extra CSV columns')
@@ -242,26 +291,26 @@ def google_csv(cards):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--fictional-only', action='store_true', required=True,
-                   help='Confirm that every supplied record is synthetic test data')
+                   help='Confirm synthetic test data. Only example.org, example.net, example.com '
+                        'and fictional 555-01xx numbers pass')
     p.add_argument('source', type=Path)
     p.add_argument('destination', type=Path)
     args = p.parse_args()
     if args.source.stat().st_size > INPUT_LIMIT:
         p.error('Input exceeds 4 MiB')
     with args.source.open(encoding='utf-8-sig', newline='') as f:
-        s = f.read(INPUT_LIMIT + 1)
+        s = f.read(INPUT_LIMIT + 1).lstrip('\ufeff')
     if '\0' in s:
         p.error('Unexpected NUL')
     kind = args.source.suffix.lower()
-    if kind == '.json':
-        obj = json.loads(s)
-        cards = [clean(x) for x in (obj if isinstance(obj,list) else [obj])]
-    elif kind in ('.vcf','.csv'):
-        cards = list((parse_vcf if kind=='.vcf' else parse_csv)(s))
-    else:
+    parse = {'.json': parse_json, '.vcf': parse_vcf, '.csv': parse_csv}.get(kind)
+    if not parse:
         p.error('Input must be .json, .csv or .vcf')
+    cards = list(islice(parse(s), MAX_CONTACTS + 1))
     if not cards:
         p.error('No contacts found')
+    if len(cards) > MAX_CONTACTS:
+        p.error(f'Maximum {MAX_CONTACTS} contacts')
     fmt = args.destination.suffix.lower()
     if fmt not in ('.vcf','.csv','.json'):
         p.error('Output must be .vcf, .csv or .json')

@@ -31,3 +31,6 @@ test('A contact book past the CSV limit shows why nothing was saved',async()=>{
  assert.doesNotThrow(()=>el('csv').onclick())
  assert.match(el('error').textContent,/3,000 contacts/)
 })
+test('The contact form, with its private note, turns the spellchecker off',()=>{
+ for(const id of ['edit','add']){el(id).onclick();assert.match(el('content').innerHTML,/<form [^>]*spellcheck="false"[^>]*>[^]*name="notes"/,id)}
+})
