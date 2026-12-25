@@ -1,4 +1,6 @@
-use super::{input, validate_all, Contact, Result, MAX_CONTACTS, MAX_VALUES};
+use super::{
+    input, locate, marked_private, validate_all, Contact, Result, MAX_CONTACTS, MAX_VALUES, PRIVATE,
+};
 use std::collections::HashSet;
 
 fn risky(s: &str) -> bool {
@@ -35,6 +37,12 @@ fn dial(s: &str) -> bool {
 }
 
 fn cell(out: &mut String, s: &str, phone: bool) -> Result<()> {
+    // One space for each run of line breaks and tabs, as in web/cards.js. No reader can split there.
+    let s = &s
+        .split(['\n', '\r', '\t', '\u{2028}', '\u{2029}'])
+        .filter(|x| !x.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ");
     if risky(s) && !(phone && dial(s)) {
         return Err("possible spreadsheet formula, review field or use VCF");
     }
@@ -149,7 +157,7 @@ fn numbered(h: &str) -> Option<(&str, usize)> {
     Some((label, n))
 }
 
-pub fn parse_google_csv(s: &str) -> Result<Vec<Contact>> {
+pub fn parse_google_csv(s: &str) -> std::result::Result<Vec<Contact>, String> {
     let mut headers: Vec<String> = Vec::new();
     let mut cards = Vec::new();
     rows(input(s)?, |row| {
@@ -157,6 +165,10 @@ pub fn parse_google_csv(s: &str) -> Result<Vec<Contact>> {
             let mut distinct = HashSet::new();
             for h in row {
                 let name = h.trim().to_ascii_lowercase();
+                // Such a name would match no column, not even a privacy mark.
+                if name.contains('"') {
+                    return Err("quote inside CSV header");
+                }
                 if !name.is_empty() && !distinct.insert(name.clone()) {
                     return Err("duplicate CSV header");
                 }
@@ -189,6 +201,10 @@ pub fn parse_google_csv(s: &str) -> Result<Vec<Contact>> {
         for (h, v) in headers.iter().zip(row) {
             if v.trim().is_empty() {
                 continue;
+            }
+            // "Share" marks a contact. "Phone 1 - Share" marks one value.
+            if marked_private(h.rsplit(" - ").next().unwrap_or(h).trim(), v) {
+                return Err(PRIVATE);
             }
             // The web writer marks a possible formula with one leading apostrophe.
             let v = v.strip_prefix('\'').filter(|rest| risky(rest)).unwrap_or(v);
@@ -241,9 +257,10 @@ pub fn parse_google_csv(s: &str) -> Result<Vec<Contact>> {
         c.validate()?;
         cards.push(c);
         Ok(())
-    })?;
+    })
+    .map_err(|e| locate(e, cards.len()))?;
     if cards.is_empty() {
-        return Err("empty Google CSV");
+        return Err("empty Google CSV".into());
     }
     Ok(cards)
 }

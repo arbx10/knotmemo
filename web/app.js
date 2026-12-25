@@ -70,7 +70,7 @@ function save(data,name){
 function edit(c={},scan=false){
  const existing=contacts.includes(c), labels={name:'Full name',title:'Job title',company:'Company',phones:'Phones',emails:'Emails',urls:'Websites',notes:'Private note'}
  modal(scan?'Review scan':existing?'Edit contact':'New contact',`<p>Use fictional data only. Enter multiple values on separate lines.</p>
- <form id="form" autocomplete="off">${scan?'<div class="note">'+esc(c.warnings.join(' '))+'</div>':''}
+ <form id="form" autocomplete="off" spellcheck="false">${scan?'<div class="note">'+esc(c.warnings.join(' '))+'</div>':''}
  ${Object.entries(labels).map(([k,l])=>`<label>${l}${k in fields||k==='notes'?`<textarea rows="2" name="${k}" maxlength="4096">${esc(Array.isArray(c[k])?c[k].join('\n'):c[k])}</textarea>`:`<input name="${k}" value="${esc(c[k])}" maxlength="200" ${k==='name'?'required':''}>`}</label>`).join('')}
  ${scan?'<label class="pick"><input required type="checkbox">I checked the fields and removed cancelled numbers.</label>':''}
  <button class="primary">Save contact</button></form>`)

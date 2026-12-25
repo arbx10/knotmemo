@@ -34,6 +34,14 @@ A failed conversion returns a nonzero status and writes diagnostics to stderr.
 The CLI converts every supported public field. Review selections before distributing output.
 Import stores notes only in the in-memory library model. Both writers discard notes.
 No export includes photos, unknown extensions or raw input.
+Both readers refuse the whole file when any contact is marked private. The error gives its place in the file.
+These marks pass. Any other value counts as private. An empty CSV cell is no mark.
+
+- `CLASS` or a `Privacy` column: `PUBLIC`.
+- `X-SHARE` or a `Share` column: true, yes, y, on or 1.
+- `X-PRIVATE` or a `Private` column: false, no, n, off or 0.
+- `X-STATUS` or a `Status` column: current or empty.
+
 The library supports per-value selection. A default selection exports only the display name.
 
 ```rust
@@ -46,7 +54,7 @@ let selected = cards[0].select(&Selection {
 })?;
 let share = write_vcards(&[selected], Version::V3)?;
 assert!(share.contains("TEL:00123"));
-Ok::<(), &'static str>(())
+Ok::<(), String>(())
 ```
 
 ## Interchange limits
@@ -67,8 +75,9 @@ Ok::<(), &'static str>(())
   The web client adds that mark. An honest `'-Dash` therefore reads as `-Dash`.
 - Import CSV directly into Google Contacts. Set columns to text in a spreadsheet.
 - CSV files are UTF-8 with no byte order mark. Excel needs UTF-8 chosen on import.
-- The guard checks each part after a comma or a semicolon, since many regions split CSV on semicolons.
-  It covers no other separator. Never open an unknown contact file with another one.
+- CSV export turns line breaks and tabs into spaces. vCard export keeps them.
+- The guard checks each cell, and each part after a semicolon, since many regions split CSV on semicolons.
+  It covers no other separator, not even a comma inside a cell. Never open an unknown contact file with another one.
 - Reads `Email` and `E-mail` headers. Writes `Email`.
 - URLs receive scheme and credential checks only. No remote validation occurs.
 - This subset is unsuitable for lossless backups. Keep original files separately.

@@ -115,7 +115,30 @@ fn input(s: &str) -> Result<&str> {
     if s.contains('\0') {
         return Err("unexpected NUL");
     }
-    Ok(s.strip_prefix('\u{feff}').unwrap_or(s))
+    Ok(s.trim_start_matches('\u{feff}'))
+}
+
+const PRIVATE: &str = "marked private, remove it or its mark before conversion";
+
+// Name the contact by its place in the file. Never repeat its data.
+fn locate(error: &'static str, finished: usize) -> String {
+    if error == PRIVATE {
+        format!("contact {} is {error}", finished + 1)
+    } else {
+        error.to_owned()
+    }
+}
+
+// The sharing marks that the skill converters know. An unclear value counts as private.
+fn marked_private(marker: &str, value: &str) -> bool {
+    let public: &[&str] = match marker {
+        "CLASS" | "privacy" => &["public"],
+        "X-SHARE" | "share" => &["true", "yes", "y", "on", "1"],
+        "X-PRIVATE" | "private" => &["false", "no", "n", "off", "0"],
+        "X-STATUS" | "status" => &["current", ""],
+        _ => return false,
+    };
+    !public.iter().any(|x| value.trim().eq_ignore_ascii_case(x))
 }
 
 fn validate_all(cards: &[Contact]) -> Result<()> {

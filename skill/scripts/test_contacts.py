@@ -14,6 +14,7 @@ class ContactTest(unittest.TestCase):
         r = subprocess.run([sys.executable, str(SCRIPT), '--fictional-only', str(src), str(dst)],
                            capture_output=True, text=True)
         self.assertEqual(r.returncode == 0, ok, r.stderr)
+        return r.stderr
 
     def test_roundtrip(self):
         with tempfile.TemporaryDirectory() as d:
@@ -121,6 +122,76 @@ class ContactTest(unittest.TestCase):
                 self.convert(p/f'{i}.csv', p/f'{i}.json')
                 self.assertEqual(json.loads((p/f'{i}.json').read_text())[0]['emails'],
                                  [{'value':'a@example.org','label':'Work'}])
+
+    def test_private_json_is_left_out(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            marks = [{'share':False}, {'share':None}, {'share':'true'}, {'status':'previous'}, {'status':None},
+                     {'Share':False}, {'private':True}, {' STATUS ':'old'}]
+            records = [{'name':'Hidden', **m} for m in marks]
+            records.append({'name':'Shown', 'phones': [{'value':'0102', **m} for m in marks] + ['0101'],
+                            'share':True, 'status':'current'})
+            (p/'in.json').write_text(json.dumps(records))
+            err = self.convert(p/'in.json', p/'out.json')
+            self.assertIn('private contacts', err)
+            self.assertIn('private contact methods', err)
+            out = json.loads((p/'out.json').read_text())
+            self.assertEqual([c['name'] for c in out], ['Shown'])
+            self.assertEqual(out[0]['phones'], [{'value':'0101','label':''}])
+            for data in ['{"name":"Hidden","share":false}', '{"name":"Hidden","share":false,"share":true}']:
+                (p/'in.json').write_text(data)
+                self.convert(p/'in.json', p/'none.vcf', False)
+                self.assertFalse((p/'none.vcf').exists())
+
+    def test_private_vcard_and_csv_are_refused(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            for line in ['CLASS:PRIVATE', 'item1.class:confidential', 'X-SHARE:false', 'X-PRIVATE:true', 'X-STATUS:old',
+                         'CLASS:publ\u0131c', 'CLASS:Default']:
+                (p/'in.vcf').write_text(f'BEGIN:VCARD\nVERSION:3.0\nFN:Hidden\n{line}\nEND:VCARD\n',
+                                        encoding='utf-8')
+                self.assertIn('non-public', self.convert(p/'in.vcf', p/'out.json', False))
+            for head in ['Share', ' STATUS ', 'Private', 'Privacy', 'Phone 1 - Share']:
+                (p/'in.csv').write_text(f'Name,{head}\nHidden,false\n')
+                self.assertIn('sharing controls', self.convert(p/'in.csv', p/'out.json', False))
+            for head in ['Name, "Share"', 'Name,Share"', 'Name,"""Share"""']:
+                (p/'in.csv').write_text(f'{head}\nHidden,false\n')
+                self.assertIn('CSV quote', self.convert(p/'in.csv', p/'out.json', False))
+            for boms in (1, 2, 3):
+                (p/'in.csv').write_text('\ufeff' * boms + 'Share,Name\nfalse,Hidden\n', encoding='utf-8')
+                self.assertIn('sharing controls', self.convert(p/'in.csv', p/'out.json', False))
+            self.assertFalse((p/'out.json').exists())
+            (p/'in.vcf').write_text('BEGIN:VCARD\nVERSION:3.0\nFN:A\nCLASS:Public\nEND:VCARD\n')
+            self.convert(p/'in.vcf', p/'out.json')
+
+    def test_only_fictional_methods_pass(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            good = {'phones': ['0101', '555-0101', '(202) 555.0101', '+1 202 555 0199'], 'emails': ['a@EXAMPLE.net'],
+                    'urls': ['HTTPS://example.com/a?b', 'http://example.org']}
+            (p/'in.json').write_text(json.dumps({'name':'A', **good}))
+            self.convert(p/'in.json', p/'out.json')
+            bad = {'phones': ['+91 90000 00000', '0201', '+1 202 555 0201', '\u0660\u0661\u0660\u0661', '0101x'],
+                   'emails': ['a@invalid.test', 'a@example.org.invalid.test', '@example.org', 'a b@example.org'],
+                   'urls': ['https://invalid.test/', 'https://example.org.invalid.test/', 'https://example.org@invalid.test/',
+                            'https://a@example.org/', 'https://example.org/\\x', 'javascript:void(0)']}
+            for i, (field, value) in enumerate((k, v) for k in bad for v in bad[k]):
+                (p/'in.json').write_text(json.dumps({'name':'A', field: [value]}))
+                self.assertIn('Use only example.org', self.convert(p/'in.json', p/f'{i}.vcf', False), value)
+
+    def test_size_limits(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d)
+            card = 'BEGIN:VCARD\nVERSION:3.0\nFN:A\nEND:VCARD\n'
+            columns = lambda n: 'Name' + ''.join(f',x{i}' for i in range(n - 1)) + '\nA' + ',' * (n - 1) + '\n'
+            for name, make, cap in [('a.json', lambda n: json.dumps([{'name':'A'}] * n), 10000),
+                                    ('a.vcf', lambda n: card * n, 10000), ('a.csv', lambda n: 'Name\n' + 'A\n' * n, 10000),
+                                    ('b.json', lambda n: json.dumps({'name':'A','phones':['0101'] * n}), 64),
+                                    ('b.csv', columns, 512)]:
+                (p/name).write_text(make(cap))
+                self.convert(p/name, p/(name + '.vcf'))
+                (p/name).write_text(make(cap + 1))
+                self.convert(p/name, p/'over.vcf', False)
 
     def test_invalid(self):
         with tempfile.TemporaryDirectory() as d:

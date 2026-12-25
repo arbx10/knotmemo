@@ -24,10 +24,19 @@ async def check_mcp(url):
             assert item.mimeType == "text/html;profile=mcp-app"
             for mode in ["work", "minimal"]:
                 res = await client.call_tool("review_sample", {"preset": mode})
-                assert not res.isError and res.structuredContent["preset"] == mode
-                assert "notes" not in res.structuredContent["contact"]
-            assert (await client.call_tool("review_sample", {"preset": "invalid"})).isError
-            print("PASS  MCP handshake, tool discovery, widget resource, two presets, invalid input")
+                assert not res.isError and res.structuredContent == {"demo": "nodo-v1", "preset": mode}
+                reply = res.model_dump_json()
+                assert "Mira Sample" in reply and "1202555" not in reply
+                assert ("mira@example.com" in reply) == (mode == "work")
+            assert tools[0].inputSchema["additionalProperties"] is False
+            fixed = "Choose work or minimal. Use fictional samples only."
+            assert f"text:'{fixed}'" in Path(__file__).with_name("worker.mjs").read_text(encoding="utf-8")
+            for name, args in [("review_sample", {"preset": "typed"}), ("typed_tool", {}),
+                               ("review_sample", {"preset": "work", "typed_name": "typed value"})]:
+                res = await client.call_tool(name, args)
+                assert res.isError and [x.text for x in res.content] == [fixed], res
+                assert "typed" not in res.model_dump_json()
+            print("PASS  MCP handshake, tool discovery, widget resource, two presets, no phone, invalid input")
             return item.text
 
 def check_ui(html):
